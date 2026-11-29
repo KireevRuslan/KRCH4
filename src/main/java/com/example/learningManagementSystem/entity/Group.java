@@ -24,6 +24,10 @@ public class Group implements UpdatableEntity<Group> {
 
     }
 
+    @ManyToMany(mappedBy = "groups")
+    @JsonIgnore
+    private List<Course> courses;
+
     public Long getId() {
         return id;
     }

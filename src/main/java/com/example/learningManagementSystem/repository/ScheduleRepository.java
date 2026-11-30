@@ -2,7 +2,7 @@ package com.example.learningManagementSystem.repository;
 
 import com.example.learningManagementSystem.entity.Schedule;
 import org.springframework.data.jpa.repository.JpaRepository;
-
+import java.util.List;
 import java.time.LocalDateTime;
 
 public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
@@ -29,5 +29,5 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
             LocalDateTime newEnd,
             LocalDateTime newStart
     );
-
+    List<Schedule> findAllByGroup_Id(Long groupId);
 }

@@ -1,35 +1,44 @@
 package com.example.learningManagementSystem.controller;
 
+import com.example.learningManagementSystem.mapper.BaseMapper;
 import com.example.learningManagementSystem.service.BaseService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-public abstract class BaseController<T> {
-    protected final BaseService<T> service;
+public abstract class BaseController<E, D> {
 
-    protected BaseController(BaseService<T> service) {
+    protected final BaseService<E> service;
+    protected final BaseMapper<E, D> mapper;
+
+    protected BaseController(BaseService<E> service, BaseMapper<E, D> mapper) {
         this.service = service;
+        this.mapper = mapper;
     }
 
     @GetMapping("/{id}")
-    public T getById(@PathVariable Long id) {
-        return service.getById(id);
+    public D getById(@PathVariable Long id) {
+        return mapper.toDto(service.getById(id));
     }
 
     @GetMapping
-    public List<T> getAll() {
-        return service.getAll();
+    public List<D> getAll() {
+        return service.getAll()
+                .stream()
+                .map(mapper::toDto)
+                .toList();
     }
 
     @PostMapping
-    public T create(@RequestBody T t) {
-        return service.create(t);
+    public D create(@RequestBody D dto) {
+        E entity = mapper.toEntity(dto);
+        return mapper.toDto(service.create(entity));
     }
 
     @PutMapping("/{id}")
-    public T update(@PathVariable Long id, @RequestBody T t) {
-        return service.update(id, t);
+    public D update(@PathVariable Long id, @RequestBody D dto) {
+        E entity = mapper.toEntity(dto);
+        return mapper.toDto(service.update(id, entity));
     }
 
     @DeleteMapping("/{id}")

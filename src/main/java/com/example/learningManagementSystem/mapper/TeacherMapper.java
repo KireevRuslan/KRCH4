@@ -5,9 +5,5 @@ import com.example.learningManagementSystem.entity.Teacher;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
-public interface TeacherMapper {
-
-    TeacherDto toDto(Teacher teacher);
-
-    Teacher toEntity(TeacherDto teacherDto);
+public interface TeacherMapper extends BaseMapper<Teacher, TeacherDto> {
 }

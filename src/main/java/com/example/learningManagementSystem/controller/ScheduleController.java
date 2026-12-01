@@ -21,4 +21,9 @@ public class ScheduleController extends BaseController<Schedule> {
     public List<Schedule> getByGroupId(@PathVariable Long groupId) {
         return scheduleService.getByGroupId(groupId);
     }
+
+    @GetMapping("/teacher/{teacherId}")
+    public List<Schedule> getByTeacherId(@PathVariable Long teacherId) {
+        return scheduleService.getByTeacherId(teacherId);
+    }
 }

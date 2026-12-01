@@ -2,6 +2,7 @@ package com.example.learningManagementSystem.service;
 
 import com.example.learningManagementSystem.entity.Schedule;
 import com.example.learningManagementSystem.repository.ScheduleRepository;
+import com.example.learningManagementSystem.repository.TeacherRepository;
 import com.example.learningManagementSystem.validator.ScheduleDuplicateChecker;
 import org.springframework.stereotype.Service;
 import com.example.learningManagementSystem.repository.GroupRepository;
@@ -14,12 +15,14 @@ public class ScheduleService extends BaseServiceImpl<Schedule> {
     private final ScheduleDuplicateChecker scheduleDuplicateChecker;
     private final ScheduleRepository scheduleRepository;
     private final GroupRepository groupRepository;
+    private final TeacherRepository teacherRepository;
 
-    public ScheduleService(ScheduleRepository scheduleRepository, ScheduleDuplicateChecker scheduleDuplicateChecker, GroupRepository groupRepository) {
+    public ScheduleService(ScheduleRepository scheduleRepository, ScheduleDuplicateChecker scheduleDuplicateChecker, GroupRepository groupRepository, TeacherRepository teacherRepository) {
         super(scheduleRepository);
         this.scheduleDuplicateChecker = scheduleDuplicateChecker;
         this.scheduleRepository = scheduleRepository;
         this.groupRepository = groupRepository;
+        this.teacherRepository = teacherRepository;
     }
 
     @Override
@@ -40,5 +43,13 @@ public class ScheduleService extends BaseServiceImpl<Schedule> {
                 .orElseThrow(() -> new EntityNotFoundException("Group not found"));
 
         return scheduleRepository.findAllByGroup_Id(groupId);
+    }
+
+    public List<Schedule> getByTeacherId(Long teacherId) {
+
+        teacherRepository.findById(teacherId)
+                .orElseThrow(() -> new EntityNotFoundException("Teacher not found"));
+
+        return scheduleRepository.findAllByTeacher_Id(teacherId);
     }
 }

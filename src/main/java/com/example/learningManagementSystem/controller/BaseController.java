@@ -32,13 +32,21 @@ public abstract class BaseController<E, D> {
     @PostMapping
     public D create(@RequestBody D dto) {
         E entity = mapper.toEntity(dto);
-        return mapper.toDto(service.create(entity));
+        return mapper.toDto(createEntity(entity, dto));
+    }
+
+    protected E createEntity(E entity, D dto) {
+        return service.create(entity);
     }
 
     @PutMapping("/{id}")
     public D update(@PathVariable Long id, @RequestBody D dto) {
         E entity = mapper.toEntity(dto);
-        return mapper.toDto(service.update(id, entity));
+        return mapper.toDto(updateEntity(id, entity, dto));
+    }
+
+    protected E updateEntity(Long id, E entity, D dto) {
+        return service.update(id, entity);
     }
 
     @DeleteMapping("/{id}")

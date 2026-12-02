@@ -64,6 +64,10 @@ public class Course implements UpdatableEntity<Course> {
         this.teacher = teacher;
     }
 
+    public void setGroups(List<Group> groups) {
+        this.groups = groups;
+    }
+
     @Override
     public void updateFrom(Course sourse) {
         this.name = sourse.getName();

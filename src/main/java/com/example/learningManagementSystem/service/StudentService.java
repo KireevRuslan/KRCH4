@@ -58,5 +58,29 @@ public class StudentService extends BaseServiceImpl<Student> {
         student.setGroups(groups);
     }
 
+    public Student createWithGroups(Student student, List<Long> groupIds) {
+        List<Group> groups = groupRepository.findAllById(groupIds);
+
+        if (groups.size() != groupIds.stream().distinct().count()) {
+            throw new EntityNotFoundException("Group not found");
+        }
+
+        student.setGroups(groups);
+
+        return create(student);
+    }
+
+    public Student updateWithGroups(Long id, Student student, List<Long> groupIds) {
+        List<Group> groups = groupRepository.findAllById(groupIds);
+
+        if (groups.size() != groupIds.stream().distinct().count()) {
+            throw new EntityNotFoundException("Group not found");
+        }
+
+        student.setGroups(groups);
+
+        return update(id, student);
+    }
+
 
 }

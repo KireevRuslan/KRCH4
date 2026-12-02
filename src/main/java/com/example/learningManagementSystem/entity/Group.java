@@ -20,13 +20,12 @@ public class Group implements UpdatableEntity<Group> {
     @JsonIgnore
     private List<Student> students;
 
-    public Group() {
-
-    }
-
     @ManyToMany(mappedBy = "groups")
     @JsonIgnore
     private List<Course> courses;
+
+    public Group() {
+    }
 
     public Long getId() {
         return id;
@@ -40,6 +39,10 @@ public class Group implements UpdatableEntity<Group> {
         return students;
     }
 
+    public List<Course> getCourses() {
+        return courses;
+    }
+
     public void setName(String name) {
         this.name = name;
     }
@@ -49,8 +52,7 @@ public class Group implements UpdatableEntity<Group> {
     }
 
     @Override
-    public void updateFrom(Group sourse) {
-        this.name = sourse.getName();
-
+    public void updateFrom(Group source) {
+        this.name = source.getName();
     }
 }

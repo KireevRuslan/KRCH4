@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import org.springdoc.core.annotations.ParameterObject;
 
 @Tag(name = "Groups", description = "Group management")
 @RestController
@@ -66,6 +67,7 @@ public class GroupController extends BaseController<Group, GroupDto> {
     @GetMapping("/{groupId}/students")
     public Page<StudentDto> getStudents(
             @PathVariable Long groupId,
+            @ParameterObject
             @PageableDefault(size = 20, sort = "id") Pageable pageable
     ) {
         return groupService.getStudents(groupId, pageable)

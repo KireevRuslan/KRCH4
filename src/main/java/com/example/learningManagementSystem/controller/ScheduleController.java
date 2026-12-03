@@ -10,6 +10,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import org.springdoc.core.annotations.ParameterObject;
 
 @Tag(name = "Schedules", description = "Schedule management")
 @RestController
@@ -30,6 +31,7 @@ public class ScheduleController extends BaseController<Schedule, ScheduleDto> {
     @GetMapping("/group/{groupId}")
     public Page<ScheduleDto> getByGroupId(
             @PathVariable Long groupId,
+            @ParameterObject
             @PageableDefault(size = 20, sort = {"startDateTime", "id"})
             Pageable pageable
     ) {
@@ -41,6 +43,7 @@ public class ScheduleController extends BaseController<Schedule, ScheduleDto> {
     @GetMapping("/teacher/{teacherId}")
     public Page<ScheduleDto> getByTeacherId(
             @PathVariable Long teacherId,
+            @ParameterObject
             @PageableDefault(size = 20, sort = {"startDateTime", "id"})
             Pageable pageable
     ) {

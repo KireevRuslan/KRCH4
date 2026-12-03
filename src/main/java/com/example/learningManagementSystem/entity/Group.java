@@ -4,31 +4,25 @@ import com.example.learningManagementSystem.service.UpdatableEntity;
 import jakarta.persistence.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Table(name = "study_groups")
-public class Group implements UpdatableEntity<Group> {
+public class Group extends BaseEntity implements UpdatableEntity<Group> {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
+    @Column(nullable = false)
     private String name;
 
     @ManyToMany(mappedBy = "groups")
     @JsonIgnore
-    private List<Student> students;
+    private List<Student> students = new ArrayList<>();
 
     @ManyToMany(mappedBy = "groups")
     @JsonIgnore
-    private List<Course> courses;
+    private List<Course> courses = new ArrayList<>();
 
     public Group() {
-    }
-
-    public Long getId() {
-        return id;
     }
 
     public String getName() {

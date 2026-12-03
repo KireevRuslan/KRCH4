@@ -1,44 +1,57 @@
 package com.example.learningManagementSystem.service;
 
+import com.example.learningManagementSystem.entity.BaseEntity;
 import com.example.learningManagementSystem.exception.EntityNotFoundException;
+import com.example.learningManagementSystem.validator.EntityValidator;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
-public abstract class BaseServiceImpl<T extends UpdatableEntity<T>>
+public abstract class BaseServiceImpl<T extends BaseEntity & UpdatableEntity<T>>
         implements BaseService<T> {
     protected final JpaRepository<T, Long> repository;
 
-    protected BaseServiceImpl(JpaRepository<T, Long> repository) {
+    protected final EntityValidator<T> validator;
+    protected BaseServiceImpl(JpaRepository<T, Long> repository, EntityValidator<T> validator) {
         this.repository = repository;
+        this.validator = validator;
     }
 
+    @Override
+    @Transactional(readOnly = true)
     public T getById(Long id) {
-        return repository.findById(id).orElseThrow(() -> new EntityNotFoundException("entity not found"));
-    }
-
-    public List<T> getAll() {
-        return repository.findAll();
-    }
-
-    public T create(T t) {
-        return repository.save(t);
-    }
-
-    @Transactional
-    public T update(Long id, T t) {
-        T existing = repository.findById(id)
+        return repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("entity not found"));
-        existing.updateFrom(t);
+    }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Page<T> getAll(Pageable pageable) {
+        return repository.findAll(pageable);
+    }
+
+    @Override
+    @Transactional
+    public T create(T entity) {
+        validator.validateCreate(entity);
+        return repository.save(entity);
+    }
+
+    @Override
+    @Transactional
+    public T update(Long id, T entity) {
+        T existing = getById(id);
+        validator.validateUpdate(id, entity);
+        existing.updateFrom(entity);
         return repository.save(existing);
     }
 
+    @Override
+    @Transactional
     public void deleteById(Long id) {
-        if (!repository.existsById(id)) {
-            throw new EntityNotFoundException("entity not found");
-        }
-        repository.deleteById(id);
+        T entity = getById(id);
+        validator.validateDelete(entity);
+        repository.delete(entity);
     }
 }

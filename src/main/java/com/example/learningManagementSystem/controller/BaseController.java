@@ -1,12 +1,14 @@
 package com.example.learningManagementSystem.controller;
 
+import com.example.learningManagementSystem.dto.BaseDto;
+import com.example.learningManagementSystem.entity.BaseEntity;
 import com.example.learningManagementSystem.mapper.BaseMapper;
 import com.example.learningManagementSystem.service.BaseService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-public abstract class BaseController<E, D> {
+public abstract class BaseController<E extends BaseEntity, D extends BaseDto> {
 
     protected final BaseService<E> service;
     protected final BaseMapper<E, D> mapper;

@@ -2,27 +2,20 @@ package com.example.learningManagementSystem.dto;
 
 import java.util.List;
 
-public class StudentDto {
-    private Long id;
+public class StudentDto extends BaseDto {
     private String firstName;
     private String lastName;
-    private String studentNumber;
     private List<Long> groupIds;
 
     public StudentDto() {
 
     }
 
-    public StudentDto(Long id, String firstName, String lastName, String studentNumber, List<Long> groupIds) {
-        this.id = id;
+    public StudentDto(Long id, String firstName, String lastName, List<Long> groupIds) {
+        super(id);
         this.firstName = firstName;
         this.lastName = lastName;
-        this.studentNumber = studentNumber;
         this.groupIds = groupIds;
-    }
-
-    public Long getId() {
-        return id;
     }
 
     public String getFirstName() {
@@ -33,16 +26,8 @@ public class StudentDto {
         return lastName;
     }
 
-    public String getStudentNumber() {
-        return studentNumber;
-    }
-
     public List<Long> getGroupIds() {
         return groupIds;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public void setFirstName(String firstName) {
@@ -51,10 +36,6 @@ public class StudentDto {
 
     public void setLastName(String lastName) {
         this.lastName = lastName;
-    }
-
-    public void setStudentNumber(String studentNumber) {
-        this.studentNumber = studentNumber;
     }
 
     public void setGroupIds(List<Long> groupIds) {

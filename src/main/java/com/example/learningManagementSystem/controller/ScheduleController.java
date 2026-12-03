@@ -49,4 +49,15 @@ public class ScheduleController extends BaseController<Schedule, ScheduleDto> {
                 scheduleDto.getCourseId()
         );
     }
+
+    @Override
+    protected Schedule updateEntity(Long id, Schedule schedule, ScheduleDto scheduleDto) {
+        return scheduleService.updateWithRelations(
+                id,
+                schedule,
+                scheduleDto.getGroupId(),
+                scheduleDto.getTeacherId(),
+                scheduleDto.getCourseId()
+        );
+    }
 }

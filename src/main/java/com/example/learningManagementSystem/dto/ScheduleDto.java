@@ -2,9 +2,8 @@ package com.example.learningManagementSystem.dto;
 
 import java.time.LocalDateTime;
 
-public class ScheduleDto {
+public class ScheduleDto extends BaseDto {
 
-    private Long id;
     private Long groupId;
     private Long teacherId;
     private Long courseId;
@@ -22,20 +21,12 @@ public class ScheduleDto {
             LocalDateTime startDateTime,
             LocalDateTime endDateTime
     ) {
-        this.id = id;
+        super(id);
         this.groupId = groupId;
         this.teacherId = teacherId;
         this.courseId = courseId;
         this.startDateTime = startDateTime;
         this.endDateTime = endDateTime;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public Long getGroupId() {

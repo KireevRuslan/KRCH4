@@ -3,21 +3,20 @@ package com.example.learningManagementSystem.entity;
 import com.example.learningManagementSystem.service.UpdatableEntity;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-public class Course implements UpdatableEntity<Course> {
+public class Course extends BaseEntity implements UpdatableEntity<Course> {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
+    @Column(nullable = false)
     private String name;
 
+    @Column(nullable = false)
     private String description;
 
-    @ManyToOne
-    @JoinColumn(name = "teacher_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "teacher_id", nullable = false)
     private Teacher teacher;
 
     @ManyToMany
@@ -26,14 +25,10 @@ public class Course implements UpdatableEntity<Course> {
             joinColumns = @JoinColumn(name = "course_id"),
             inverseJoinColumns = @JoinColumn(name = "group_id")
     )
-    private List<Group> groups;
+    private List<Group> groups = new ArrayList<>();
 
     public Course() {
 
-    }
-
-    public Long getId() {
-        return id;
     }
 
     public String getName() {
@@ -69,7 +64,10 @@ public class Course implements UpdatableEntity<Course> {
     }
 
     @Override
-    public void updateFrom(Course sourse) {
-        this.name = sourse.getName();
+    public void updateFrom(Course source) {
+        this.name = source.getName();
+        this.description = source.getDescription();
+        this.teacher = source.getTeacher();
+        this.groups = source.getGroups();
     }
 }

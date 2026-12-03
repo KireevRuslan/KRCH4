@@ -1,28 +1,17 @@
 package com.example.learningManagementSystem.dto;
 
-public class TeacherDto {
+public class TeacherDto extends BaseDto {
 
-    private Long id;
     private String firstName;
     private String lastName;
-    private String teacherNumber;
 
     public TeacherDto() {
     }
 
-    public TeacherDto(Long id, String firstName, String lastName, String teacherNumber) {
-        this.id = id;
+    public TeacherDto(Long id, String firstName, String lastName) {
+        super(id);
         this.firstName = firstName;
         this.lastName = lastName;
-        this.teacherNumber = teacherNumber;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public String getFirstName() {
@@ -41,11 +30,4 @@ public class TeacherDto {
         this.lastName = lastName;
     }
 
-    public String getTeacherNumber() {
-        return teacherNumber;
-    }
-
-    public void setTeacherNumber(String teacherNumber) {
-        this.teacherNumber = teacherNumber;
-    }
 }

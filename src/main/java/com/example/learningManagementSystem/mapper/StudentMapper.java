@@ -1,7 +1,6 @@
 package com.example.learningManagementSystem.mapper;
 
 import com.example.learningManagementSystem.dto.StudentDto;
-import com.example.learningManagementSystem.entity.Group;
 import com.example.learningManagementSystem.entity.Student;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -17,7 +16,4 @@ public interface StudentMapper extends BaseMapper<Student, StudentDto> {
     @Mapping(target = "groups", ignore = true)
     Student toEntity(StudentDto studentDto);
 
-    default Long map(Group group) {
-        return group == null ? null : group.getId();
-    }
 }

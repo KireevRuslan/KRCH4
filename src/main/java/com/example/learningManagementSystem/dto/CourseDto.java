@@ -2,9 +2,8 @@ package com.example.learningManagementSystem.dto;
 
 import java.util.List;
 
-public class CourseDto {
+public class CourseDto extends BaseDto {
 
-    private Long id;
     private String name;
     private String description;
     private Long teacherId;
@@ -14,19 +13,11 @@ public class CourseDto {
     }
 
     public CourseDto(Long id, String name, String description, Long teacherId, List<Long> groupIds) {
-        this.id = id;
+        super(id);
         this.name = name;
         this.description = description;
         this.teacherId = teacherId;
         this.groupIds = groupIds;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public String getName() {

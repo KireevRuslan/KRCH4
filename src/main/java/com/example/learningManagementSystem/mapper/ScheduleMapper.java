@@ -2,9 +2,6 @@ package com.example.learningManagementSystem.mapper;
 
 import com.example.learningManagementSystem.dto.ScheduleDto;
 import com.example.learningManagementSystem.entity.Schedule;
-import com.example.learningManagementSystem.entity.Group;
-import com.example.learningManagementSystem.entity.Teacher;
-import com.example.learningManagementSystem.entity.Course;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -23,15 +20,4 @@ public interface ScheduleMapper extends BaseMapper<Schedule, ScheduleDto> {
     @Mapping(target = "course", ignore = true)
     Schedule toEntity(ScheduleDto scheduleDto);
 
-    default Long map(Group group) {
-        return group == null ? null : group.getId();
-    }
-
-    default Long map(Teacher teacher) {
-        return teacher == null ? null : teacher.getId();
-    }
-
-    default Long map(Course course) {
-        return course == null ? null : course.getId();
-    }
 }

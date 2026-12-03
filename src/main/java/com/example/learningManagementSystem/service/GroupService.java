@@ -7,6 +7,7 @@ import com.example.learningManagementSystem.exception.DuplicateEntityException;
 import com.example.learningManagementSystem.exception.EntityNotFoundException;
 import com.example.learningManagementSystem.repository.CourseRepository;
 import com.example.learningManagementSystem.repository.GroupRepository;
+import com.example.learningManagementSystem.repository.ScheduleRepository;
 import com.example.learningManagementSystem.repository.StudentRepository;
 import com.example.learningManagementSystem.validator.GroupDuplicateChecker;
 import jakarta.persistence.EntityManager;
@@ -24,18 +25,20 @@ public class GroupService extends BaseServiceImpl<Group> {
     private final StudentRepository studentRepository;
     private final GroupRepository groupRepository;
     private final CourseRepository courseRepository;
+    private final ScheduleRepository scheduleRepository;
 
     public GroupService(
             GroupRepository groupRepository,
             GroupDuplicateChecker groupDuplicateChecker,
             StudentRepository studentRepository,
-            CourseRepository courseRepository
+            CourseRepository courseRepository, ScheduleRepository scheduleRepository
     ) {
         super(groupRepository);
         this.groupDuplicateChecker = groupDuplicateChecker;
         this.studentRepository = studentRepository;
         this.groupRepository = groupRepository;
         this.courseRepository = courseRepository;
+        this.scheduleRepository = scheduleRepository;
     }
 
     @PersistenceContext
@@ -275,5 +278,44 @@ public class GroupService extends BaseServiceImpl<Group> {
 
         return groupRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Group not found"));
+    }
+
+    @Override
+    @Transactional
+    public void deleteById(Long id) {
+        Group group = groupRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Group not found"));
+
+        if (scheduleRepository.existsByGroup_Id(id)) {
+            throw new DuplicateEntityException(
+                    "Cannot delete group because it has scheduled lessons"
+            );
+        }
+
+        List<Student> students = studentRepository.findAllByGroups_Id(id);
+
+        for (Student student : students) {
+            if (student.getGroups().size() <= 1) {
+                throw new DuplicateEntityException(
+                        "Cannot delete group because a student would have no groups"
+                );
+            }
+        }
+
+        for (Student student : students) {
+            student.getGroups().removeIf(g -> g.getId().equals(id));
+        }
+
+        List<com.example.learningManagementSystem.entity.Course> courses =
+                courseRepository.findAllByGroups_Id(id);
+
+        for (com.example.learningManagementSystem.entity.Course course : courses) {
+            course.getGroups().removeIf(g -> g.getId().equals(id));
+        }
+
+        studentRepository.saveAll(students);
+        courseRepository.saveAll(courses);
+
+        groupRepository.delete(group);
     }
 }

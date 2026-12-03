@@ -6,34 +6,28 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-public class Schedule implements UpdatableEntity<Schedule> {
+public class Schedule extends BaseEntity implements UpdatableEntity<Schedule> {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @ManyToOne
-    @JoinColumn(name = "group_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "group_id", nullable = false)
     private Group group;
 
-    @ManyToOne
-    @JoinColumn(name = "teacher_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "teacher_id", nullable = false)
     private Teacher teacher;
 
-    @ManyToOne
-    @JoinColumn(name = "course_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
+    @Column(nullable = false)
     private LocalDateTime startDateTime;
 
+    @Column(nullable = false)
     private LocalDateTime endDateTime;
 
     public Schedule() {
 
-    }
-
-    public Long getId() {
-        return id;
     }
 
     public Teacher getTeacher() {

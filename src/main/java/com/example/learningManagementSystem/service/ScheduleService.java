@@ -1,49 +1,40 @@
-
 package com.example.learningManagementSystem.service;
 
-import com.example.learningManagementSystem.entity.Course;
-import com.example.learningManagementSystem.entity.Group;
 import com.example.learningManagementSystem.entity.Schedule;
-import com.example.learningManagementSystem.entity.Teacher;
-import com.example.learningManagementSystem.exception.EntityNotFoundException;
 import com.example.learningManagementSystem.repository.CourseRepository;
 import com.example.learningManagementSystem.repository.GroupRepository;
 import com.example.learningManagementSystem.repository.ScheduleRepository;
 import com.example.learningManagementSystem.repository.TeacherRepository;
-import com.example.learningManagementSystem.validator.ScheduleDuplicateChecker;
+import com.example.learningManagementSystem.resolver.RelationResolver;
+import com.example.learningManagementSystem.validator.ScheduleValidator;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 public class ScheduleService extends BaseServiceImpl<Schedule> {
 
-    private final ScheduleDuplicateChecker scheduleDuplicateChecker;
     private final ScheduleRepository scheduleRepository;
     private final GroupRepository groupRepository;
     private final TeacherRepository teacherRepository;
     private final CourseRepository courseRepository;
+    private final RelationResolver relationResolver;
 
     public ScheduleService(
             ScheduleRepository scheduleRepository,
-            ScheduleDuplicateChecker scheduleDuplicateChecker,
             GroupRepository groupRepository,
             TeacherRepository teacherRepository,
-            CourseRepository courseRepository
+            CourseRepository courseRepository,
+            ScheduleValidator scheduleValidator,
+            RelationResolver relationResolver
     ) {
-        super(scheduleRepository);
-        this.scheduleDuplicateChecker = scheduleDuplicateChecker;
+        super(scheduleRepository, scheduleValidator);
         this.scheduleRepository = scheduleRepository;
         this.groupRepository = groupRepository;
         this.teacherRepository = teacherRepository;
         this.courseRepository = courseRepository;
-    }
-
-    @Override
-    public Schedule create(Schedule entity) {
-        scheduleDuplicateChecker.check(entity);
-        return super.create(entity);
+        this.relationResolver = relationResolver;
     }
 
     @Transactional
@@ -53,39 +44,48 @@ public class ScheduleService extends BaseServiceImpl<Schedule> {
             Long teacherId,
             Long courseId
     ) {
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new EntityNotFoundException("Group not found"));
-
-        Teacher teacher = teacherRepository.findById(teacherId)
-                .orElseThrow(() -> new EntityNotFoundException("Teacher not found"));
-
-        Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new EntityNotFoundException("Course not found"));
-
-        schedule.setGroup(group);
-        schedule.setTeacher(teacher);
-        schedule.setCourse(course);
-
+        resolveRelations(schedule, groupId, teacherId, courseId);
         return create(schedule);
     }
 
-    @Override
-    public Schedule update(Long id, Schedule entity) {
-        scheduleDuplicateChecker.checkForUpdate(entity, id);
-        return super.update(id, entity);
+    @Transactional
+    public Schedule updateWithRelations(
+            Long id,
+            Schedule schedule,
+            Long groupId,
+            Long teacherId,
+            Long courseId
+    ) {
+        resolveRelations(schedule, groupId, teacherId, courseId);
+        return update(id, schedule);
     }
 
-    public List<Schedule> getByGroupId(Long groupId) {
-        groupRepository.findById(groupId)
-                .orElseThrow(() -> new EntityNotFoundException("Group not found"));
+    private void resolveRelations(
+            Schedule schedule,
+            Long groupId,
+            Long teacherId,
+            Long courseId
+    ) {
+        schedule.setGroup(
+                relationResolver.resolve(groupId, groupRepository, "Group")
+        );
 
-        return scheduleRepository.findAllByGroup_Id(groupId);
+        schedule.setTeacher(
+                relationResolver.resolve(teacherId, teacherRepository, "Teacher")
+        );
+
+        schedule.setCourse(
+                relationResolver.resolve(courseId, courseRepository, "Course")
+        );
     }
 
-    public List<Schedule> getByTeacherId(Long teacherId) {
-        teacherRepository.findById(teacherId)
-                .orElseThrow(() -> new EntityNotFoundException("Teacher not found"));
+    @Transactional(readOnly = true)
+    public Page<Schedule> getByGroupId(Long groupId, Pageable pageable) {
+        return scheduleRepository.findAllByGroup_Id(groupId, pageable);
+    }
 
-        return scheduleRepository.findAllByTeacher_Id(teacherId);
+    @Transactional(readOnly = true)
+    public Page<Schedule> getByTeacherId(Long teacherId, Pageable pageable) {
+        return scheduleRepository.findAllByTeacher_Id(teacherId, pageable);
     }
 }

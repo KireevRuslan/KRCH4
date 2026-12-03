@@ -1,13 +1,28 @@
 package com.example.learningManagementSystem.dto;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
 import java.time.LocalDateTime;
 
 public class ScheduleDto extends BaseDto {
 
+    @NotNull(message = "Group id must not be null")
+    @Positive
     private Long groupId;
+
+    @NotNull(message = "Teacher id must not be null")
+    @Positive
     private Long teacherId;
+
+    @NotNull(message = "Course id must not be null")
+    @Positive
     private Long courseId;
+
+    @NotNull(message = "Start date must not be null")
     private LocalDateTime startDateTime;
+
+    @NotNull(message = "End date must not be null")
     private LocalDateTime endDateTime;
 
     public ScheduleDto() {

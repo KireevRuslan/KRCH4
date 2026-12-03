@@ -1,12 +1,21 @@
 package com.example.learningManagementSystem.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+
 import java.util.List;
 
 public class GroupDto extends BaseDto {
 
+    @NotBlank(message = "Group name must not be blank")
+    @Size(max = 255)
     private String name;
-    private List<Long> studentIds;
-    private List<Long> courseIds;
+
+    private List<@NotNull @Positive Long> studentIds;
+
+    private List<@NotNull @Positive Long> courseIds;
 
     public GroupDto() {
     }

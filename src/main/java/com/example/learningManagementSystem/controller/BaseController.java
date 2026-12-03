@@ -4,6 +4,7 @@ import com.example.learningManagementSystem.dto.BaseDto;
 import com.example.learningManagementSystem.entity.BaseEntity;
 import com.example.learningManagementSystem.mapper.BaseMapper;
 import com.example.learningManagementSystem.service.BaseService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -35,7 +36,7 @@ public abstract class BaseController<E extends BaseEntity, D extends BaseDto> {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public D create(@RequestBody D dto) {
+    public D create(@Valid @RequestBody D dto) {
         E entity = mapper.toEntity(dto);
         return mapper.toDto(createEntity(entity, dto));
     }
@@ -45,7 +46,7 @@ public abstract class BaseController<E extends BaseEntity, D extends BaseDto> {
     }
 
     @PutMapping("/{id}")
-    public D update(@PathVariable Long id, @RequestBody D dto) {
+    public D update(@PathVariable Long id, @Valid @RequestBody D dto) {
         E entity = mapper.toEntity(dto);
         return mapper.toDto(updateEntity(id, entity, dto));
     }

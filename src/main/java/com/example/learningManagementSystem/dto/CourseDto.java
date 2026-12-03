@@ -1,13 +1,27 @@
 package com.example.learningManagementSystem.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+
 import java.util.List;
 
 public class CourseDto extends BaseDto {
 
+    @NotBlank(message = "Course name must not be blank")
+    @Size(max = 255)
     private String name;
+
+    @NotBlank(message = "Course description must not be blank")
+    @Size(max = 255)
     private String description;
+
+    @NotNull(message = "Course must have a teacher")
+    @Positive
     private Long teacherId;
-    private List<Long> groupIds;
+
+    private List<@NotNull @Positive Long> groupIds;
 
     public CourseDto() {
     }

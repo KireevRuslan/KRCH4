@@ -12,6 +12,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+
 @Service
 public class ScheduleService extends BaseServiceImpl<Schedule> {
 
@@ -87,5 +89,11 @@ public class ScheduleService extends BaseServiceImpl<Schedule> {
     @Transactional(readOnly = true)
     public Page<Schedule> getByTeacherId(Long teacherId, Pageable pageable) {
         return scheduleRepository.findAllByTeacher_Id(teacherId, pageable);
+    }
+
+    @Transactional
+    public int deleteOldSchedules() {
+        LocalDateTime threshold = LocalDateTime.now().minusYears(1);
+        return scheduleRepository.deleteOldSchedules(threshold);
     }
 }

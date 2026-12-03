@@ -2,7 +2,7 @@ package com.example.learningManagementSystem.resolver;
 
 import com.example.learningManagementSystem.entity.BaseEntity;
 import com.example.learningManagementSystem.exception.EntityNotFoundException;
-import com.example.learningManagementSystem.exception.DuplicateEntityException;
+import com.example.learningManagementSystem.exception.InvalidDataException;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Component;
 
@@ -18,7 +18,7 @@ public class RelationResolver {
             String entityName
     ) {
         if (id == null) {
-            throw new DuplicateEntityException(entityName + " id must not be null");
+            throw new InvalidDataException(entityName + " id must not be null");
         }
 
         return repository.findById(id)
@@ -35,8 +35,10 @@ public class RelationResolver {
             return new ArrayList<>();
         }
 
-        if (ids.contains(null)) {
-            throw new DuplicateEntityException(entityName + " ids must not contain null");
+        if (ids.stream().anyMatch(id -> id == null)) {
+            throw new InvalidDataException(
+                    entityName + " ids must not contain null"
+            );
         }
 
         List<Long> uniqueIds = ids.stream()

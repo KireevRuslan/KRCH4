@@ -1,4 +1,3 @@
-
 package com.example.learningManagementSystem.controller;
 
 import com.example.learningManagementSystem.dto.GroupDto;
@@ -7,16 +6,17 @@ import com.example.learningManagementSystem.entity.Group;
 import com.example.learningManagementSystem.mapper.GroupMapper;
 import com.example.learningManagementSystem.mapper.StudentMapper;
 import com.example.learningManagementSystem.service.GroupService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/groups")
 public class GroupController extends BaseController<Group, GroupDto> {
 
     private final GroupService groupService;
-    private final GroupMapper groupMapper;
     private final StudentMapper studentMapper;
 
     public GroupController(
@@ -26,9 +26,9 @@ public class GroupController extends BaseController<Group, GroupDto> {
     ) {
         super(groupService, groupMapper);
         this.groupService = groupService;
-        this.groupMapper = groupMapper;
         this.studentMapper = studentMapper;
     }
+
     @Override
     protected Group createEntity(Group group, GroupDto groupDto) {
         return groupService.createWithRelations(
@@ -37,6 +37,7 @@ public class GroupController extends BaseController<Group, GroupDto> {
                 groupDto.getCourseIds()
         );
     }
+
     @Override
     protected Group updateEntity(Long id, Group group, GroupDto groupDto) {
         return groupService.updateWithRelations(
@@ -46,29 +47,32 @@ public class GroupController extends BaseController<Group, GroupDto> {
                 groupDto.getCourseIds()
         );
     }
-    @PostMapping("/{groupId}/students/{studentNumber}")
+
+    @PostMapping("/{groupId}/students/{studentId}")
     public GroupDto addStudent(
             @PathVariable Long groupId,
-            @PathVariable String studentNumber
+            @PathVariable Long studentId
     ) {
-        return groupMapper.toDto(
-                groupService.addStudent(groupId, studentNumber)
+        return mapper.toDto(
+                groupService.addStudent(groupId, studentId)
         );
     }
 
     @GetMapping("/{groupId}/students")
-    public List<StudentDto> getStudents(@PathVariable Long groupId) {
-        return groupService.getStudents(groupId)
-                .stream()
-                .map(studentMapper::toDto)
-                .toList();
+    public Page<StudentDto> getStudents(
+            @PathVariable Long groupId,
+            @PageableDefault(size = 20, sort = "id") Pageable pageable
+    ) {
+        return groupService.getStudents(groupId, pageable)
+                .map(studentMapper::toDto);
     }
 
-    @DeleteMapping("/{groupId}/students/{studentNumber}")
+    @DeleteMapping("/{groupId}/students/{studentId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeStudent(
             @PathVariable Long groupId,
-            @PathVariable String studentNumber
+            @PathVariable Long studentId
     ) {
-        groupService.removeStudent(groupId, studentNumber);
+        groupService.removeStudent(groupId, studentId);
     }
 }

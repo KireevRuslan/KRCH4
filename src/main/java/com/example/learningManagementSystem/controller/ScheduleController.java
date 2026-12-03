@@ -4,16 +4,16 @@ import com.example.learningManagementSystem.dto.ScheduleDto;
 import com.example.learningManagementSystem.entity.Schedule;
 import com.example.learningManagementSystem.mapper.ScheduleMapper;
 import com.example.learningManagementSystem.service.ScheduleService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/schedules")
 public class ScheduleController extends BaseController<Schedule, ScheduleDto> {
 
     private final ScheduleService scheduleService;
-    private final ScheduleMapper scheduleMapper;
 
     public ScheduleController(
             ScheduleService scheduleService,
@@ -21,23 +21,26 @@ public class ScheduleController extends BaseController<Schedule, ScheduleDto> {
     ) {
         super(scheduleService, scheduleMapper);
         this.scheduleService = scheduleService;
-        this.scheduleMapper = scheduleMapper;
     }
 
     @GetMapping("/group/{groupId}")
-    public List<ScheduleDto> getByGroupId(@PathVariable Long groupId) {
-        return scheduleService.getByGroupId(groupId)
-                .stream()
-                .map(scheduleMapper::toDto)
-                .toList();
+    public Page<ScheduleDto> getByGroupId(
+            @PathVariable Long groupId,
+            @PageableDefault(size = 20, sort = {"startDateTime", "id"})
+            Pageable pageable
+    ) {
+        return scheduleService.getByGroupId(groupId, pageable)
+                .map(mapper::toDto);
     }
 
     @GetMapping("/teacher/{teacherId}")
-    public List<ScheduleDto> getByTeacherId(@PathVariable Long teacherId) {
-        return scheduleService.getByTeacherId(teacherId)
-                .stream()
-                .map(scheduleMapper::toDto)
-                .toList();
+    public Page<ScheduleDto> getByTeacherId(
+            @PathVariable Long teacherId,
+            @PageableDefault(size = 20, sort = {"startDateTime", "id"})
+            Pageable pageable
+    ) {
+        return scheduleService.getByTeacherId(teacherId, pageable)
+                .map(mapper::toDto);
     }
 
     @Override

@@ -4,9 +4,11 @@ import com.example.learningManagementSystem.dto.BaseDto;
 import com.example.learningManagementSystem.entity.BaseEntity;
 import com.example.learningManagementSystem.mapper.BaseMapper;
 import com.example.learningManagementSystem.service.BaseService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 public abstract class BaseController<E extends BaseEntity, D extends BaseDto> {
 
@@ -24,14 +26,15 @@ public abstract class BaseController<E extends BaseEntity, D extends BaseDto> {
     }
 
     @GetMapping
-    public List<D> getAll() {
-        return service.getAll()
-                .stream()
-                .map(mapper::toDto)
-                .toList();
+    public Page<D> getAll(
+            @PageableDefault(size = 20, sort = "id") Pageable pageable
+    ) {
+        return service.getAll(pageable)
+                .map(mapper::toDto);
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public D create(@RequestBody D dto) {
         E entity = mapper.toEntity(dto);
         return mapper.toDto(createEntity(entity, dto));
@@ -52,6 +55,7 @@ public abstract class BaseController<E extends BaseEntity, D extends BaseDto> {
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         service.deleteById(id);
     }

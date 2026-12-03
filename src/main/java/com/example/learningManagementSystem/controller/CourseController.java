@@ -11,12 +11,13 @@ import org.springframework.web.bind.annotation.*;
 public class CourseController extends BaseController<Course, CourseDto> {
 
     private final CourseService courseService;
-    private final CourseMapper courseMapper;
 
-    public CourseController(CourseService courseService, CourseMapper courseMapper) {
+    public CourseController(
+            CourseService courseService,
+            CourseMapper courseMapper
+    ) {
         super(courseService, courseMapper);
         this.courseService = courseService;
-        this.courseMapper = courseMapper;
     }
 
     @PostMapping("/{courseId}/groups/{groupId}")
@@ -24,7 +25,7 @@ public class CourseController extends BaseController<Course, CourseDto> {
             @PathVariable Long courseId,
             @PathVariable Long groupId
     ) {
-        return courseMapper.toDto(
+        return mapper.toDto(
                 courseService.addGroup(courseId, groupId)
         );
     }

@@ -10,10 +10,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 public abstract class BaseServiceImpl<T extends BaseEntity & UpdatableEntity<T>>
         implements BaseService<T> {
-    protected final JpaRepository<T, Long> repository;
 
+    protected final JpaRepository<T, Long> repository;
     protected final EntityValidator<T> validator;
-    protected BaseServiceImpl(JpaRepository<T, Long> repository, EntityValidator<T> validator) {
+
+    protected BaseServiceImpl(
+            JpaRepository<T, Long> repository,
+            EntityValidator<T> validator
+    ) {
         this.repository = repository;
         this.validator = validator;
     }
@@ -22,7 +26,7 @@ public abstract class BaseServiceImpl<T extends BaseEntity & UpdatableEntity<T>>
     @Transactional(readOnly = true)
     public T getById(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("entity not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Entity not found"));
     }
 
     @Override
@@ -43,6 +47,7 @@ public abstract class BaseServiceImpl<T extends BaseEntity & UpdatableEntity<T>>
     public T update(Long id, T entity) {
         T existing = getById(id);
         validator.validateUpdate(id, entity);
+        beforeUpdate(existing, entity);
         existing.updateFrom(entity);
         return repository.save(existing);
     }
@@ -52,6 +57,13 @@ public abstract class BaseServiceImpl<T extends BaseEntity & UpdatableEntity<T>>
     public void deleteById(Long id) {
         T entity = getById(id);
         validator.validateDelete(entity);
+        beforeDelete(entity);
         repository.delete(entity);
+    }
+
+    protected void beforeDelete(T entity) {
+    }
+
+    protected void beforeUpdate(T existing, T entity) {
     }
 }

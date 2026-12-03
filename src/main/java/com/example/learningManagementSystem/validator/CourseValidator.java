@@ -2,7 +2,8 @@ package com.example.learningManagementSystem.validator;
 
 import com.example.learningManagementSystem.entity.Course;
 import com.example.learningManagementSystem.entity.Group;
-import com.example.learningManagementSystem.exception.DuplicateEntityException;
+import com.example.learningManagementSystem.exception.BusinessConflictException;
+import com.example.learningManagementSystem.exception.InvalidDataException;
 import com.example.learningManagementSystem.repository.ScheduleRepository;
 import org.springframework.stereotype.Component;
 
@@ -32,7 +33,7 @@ public class CourseValidator implements EntityValidator<Course> {
     @Override
     public void validateDelete(Course entity) {
         if (scheduleRepository.existsByCourse_Id(entity.getId())) {
-            throw new DuplicateEntityException(
+            throw new BusinessConflictException(
                     "Cannot delete course because it has scheduled lessons"
             );
         }
@@ -40,7 +41,7 @@ public class CourseValidator implements EntityValidator<Course> {
 
     private void validateTeacher(Course entity) {
         if (entity.getTeacher() == null) {
-            throw new DuplicateEntityException(
+            throw new InvalidDataException(
                     "Course must have a teacher"
             );
         }
@@ -50,7 +51,7 @@ public class CourseValidator implements EntityValidator<Course> {
         if (scheduleRepository.existsByCourse_IdAndTeacher_IdNot(
                 id, entity.getTeacher().getId()
         )) {
-            throw new DuplicateEntityException(
+            throw new BusinessConflictException(
                     "Cannot change teacher because the course has scheduled lessons with another teacher"
             );
         }
@@ -66,7 +67,7 @@ public class CourseValidator implements EntityValidator<Course> {
                 : scheduleRepository.existsByCourse_IdAndGroup_IdNotIn(id, groupIds);
 
         if (hasConflict) {
-            throw new DuplicateEntityException(
+            throw new BusinessConflictException(
                     "Cannot remove groups that have scheduled lessons"
             );
         }

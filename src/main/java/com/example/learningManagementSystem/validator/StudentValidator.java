@@ -1,7 +1,7 @@
 package com.example.learningManagementSystem.validator;
 
 import com.example.learningManagementSystem.entity.Student;
-import com.example.learningManagementSystem.exception.DuplicateEntityException;
+import com.example.learningManagementSystem.exception.InvalidDataException;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -19,7 +19,7 @@ public class StudentValidator implements EntityValidator<Student> {
 
     private void validateGroups(Student entity) {
         if (entity.getGroups() == null || entity.getGroups().isEmpty()) {
-            throw new DuplicateEntityException(
+            throw new InvalidDataException(
                     "Student must belong to at least one group"
             );
         }

@@ -3,7 +3,7 @@ package com.example.learningManagementSystem.validator;
 import com.example.learningManagementSystem.entity.Course;
 import com.example.learningManagementSystem.entity.Group;
 import com.example.learningManagementSystem.entity.Student;
-import com.example.learningManagementSystem.exception.DuplicateEntityException;
+import com.example.learningManagementSystem.exception.BusinessConflictException;
 import com.example.learningManagementSystem.exception.EntityNotFoundException;
 import com.example.learningManagementSystem.repository.GroupRepository;
 import com.example.learningManagementSystem.repository.ScheduleRepository;
@@ -40,7 +40,7 @@ public class GroupValidator implements EntityValidator<Group> {
     @Override
     public void validateDelete(Group entity) {
         if (scheduleRepository.existsByGroup_Id(entity.getId())) {
-            throw new DuplicateEntityException(
+            throw new BusinessConflictException(
                     "Cannot delete group because it has scheduled lessons"
             );
         }
@@ -52,7 +52,7 @@ public class GroupValidator implements EntityValidator<Group> {
 
     public void validateStudentRemoval(Student student) {
         if (student.getGroups().size() <= 1) {
-            throw new DuplicateEntityException(
+            throw new BusinessConflictException(
                     "Student must belong to at least one group"
             );
         }
@@ -82,7 +82,7 @@ public class GroupValidator implements EntityValidator<Group> {
         );
 
         if (hasConflict) {
-            throw new DuplicateEntityException(
+            throw new BusinessConflictException(
                     "Cannot remove group from courses that have scheduled lessons"
             );
         }

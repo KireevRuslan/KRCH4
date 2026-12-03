@@ -6,7 +6,9 @@ import com.example.learningManagementSystem.mapper.StudentMapper;
 import com.example.learningManagementSystem.service.StudentService;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
+@Tag(name = "Students", description = "Student management")
 @RestController
 @RequestMapping("/students")
 public class StudentController extends BaseController<Student, StudentDto> {

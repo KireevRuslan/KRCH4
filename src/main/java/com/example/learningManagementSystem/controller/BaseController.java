@@ -10,6 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.Operation;
 
 public abstract class BaseController<E extends BaseEntity, D extends BaseDto> {
 
@@ -21,11 +22,13 @@ public abstract class BaseController<E extends BaseEntity, D extends BaseDto> {
         this.mapper = mapper;
     }
 
+    @Operation(summary = "Get entity by ID")
     @GetMapping("/{id}")
     public D getById(@PathVariable Long id) {
         return mapper.toDto(service.getById(id));
     }
 
+    @Operation(summary = "Get all entities with pagination")
     @GetMapping
     public Page<D> getAll(
             @PageableDefault(size = 20, sort = "id") Pageable pageable
@@ -34,6 +37,7 @@ public abstract class BaseController<E extends BaseEntity, D extends BaseDto> {
                 .map(mapper::toDto);
     }
 
+    @Operation(summary = "Create a new entity")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public D create(@Valid @RequestBody D dto) {
@@ -45,6 +49,7 @@ public abstract class BaseController<E extends BaseEntity, D extends BaseDto> {
         return service.create(entity);
     }
 
+    @Operation(summary = "Update an existing entity")
     @PutMapping("/{id}")
     public D update(@PathVariable Long id, @Valid @RequestBody D dto) {
         E entity = mapper.toEntity(dto);
@@ -55,6 +60,7 @@ public abstract class BaseController<E extends BaseEntity, D extends BaseDto> {
         return service.update(id, entity);
     }
 
+    @Operation(summary = "Delete entity by ID")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {

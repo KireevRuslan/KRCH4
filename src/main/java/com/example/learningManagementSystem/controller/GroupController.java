@@ -11,7 +11,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 
+@Tag(name = "Groups", description = "Group management")
 @RestController
 @RequestMapping("/groups")
 public class GroupController extends BaseController<Group, GroupDto> {
@@ -48,6 +51,7 @@ public class GroupController extends BaseController<Group, GroupDto> {
         );
     }
 
+    @Operation(summary = "Add a student to a group")
     @PostMapping("/{groupId}/students/{studentId}")
     public GroupDto addStudent(
             @PathVariable Long groupId,
@@ -58,6 +62,7 @@ public class GroupController extends BaseController<Group, GroupDto> {
         );
     }
 
+    @Operation(summary = "Get group students with pagination")
     @GetMapping("/{groupId}/students")
     public Page<StudentDto> getStudents(
             @PathVariable Long groupId,
@@ -67,6 +72,7 @@ public class GroupController extends BaseController<Group, GroupDto> {
                 .map(studentMapper::toDto);
     }
 
+    @Operation(summary = "Remove a student from a group")
     @DeleteMapping("/{groupId}/students/{studentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeStudent(

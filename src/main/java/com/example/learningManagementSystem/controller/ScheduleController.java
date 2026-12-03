@@ -8,7 +8,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 
+@Tag(name = "Schedules", description = "Schedule management")
 @RestController
 @RequestMapping("/schedules")
 public class ScheduleController extends BaseController<Schedule, ScheduleDto> {
@@ -23,6 +26,7 @@ public class ScheduleController extends BaseController<Schedule, ScheduleDto> {
         this.scheduleService = scheduleService;
     }
 
+    @Operation(summary = "Get group schedule with pagination")
     @GetMapping("/group/{groupId}")
     public Page<ScheduleDto> getByGroupId(
             @PathVariable Long groupId,
@@ -33,6 +37,7 @@ public class ScheduleController extends BaseController<Schedule, ScheduleDto> {
                 .map(mapper::toDto);
     }
 
+    @Operation(summary = "Get teacher schedule with pagination")
     @GetMapping("/teacher/{teacherId}")
     public Page<ScheduleDto> getByTeacherId(
             @PathVariable Long teacherId,

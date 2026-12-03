@@ -5,7 +5,10 @@ import com.example.learningManagementSystem.entity.Course;
 import com.example.learningManagementSystem.mapper.CourseMapper;
 import com.example.learningManagementSystem.service.CourseService;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 
+@Tag(name = "Courses", description = "Course management")
 @RestController
 @RequestMapping("/courses")
 public class CourseController extends BaseController<Course, CourseDto> {
@@ -20,6 +23,7 @@ public class CourseController extends BaseController<Course, CourseDto> {
         this.courseService = courseService;
     }
 
+    @Operation(summary = "Assign a group to a course")
     @PostMapping("/{courseId}/groups/{groupId}")
     public CourseDto addGroup(
             @PathVariable Long courseId,

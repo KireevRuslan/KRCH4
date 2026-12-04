@@ -1,0 +1,52 @@
+﻿;
+; Archive created at 2026-12-04 00:52:48 UTC
+;     dbname: learning_management_system
+;     TOC Entries: 41
+;     Compression: gzip
+;     Dump Version: 1.16-0
+;     Format: CUSTOM
+;     Integer: 4 bytes
+;     Offset: 8 bytes
+;     Dumped from database version: 18.6 (Debian 18.6-1.pgdg13+2)
+;     Dumped by pg_dump version: 18.6 (Debian 18.6-1.pgdg13+2)
+;
+;
+; Selected TOC Entries:
+;
+220; 1259 40962 TABLE public course lms_user
+221; 1259 40973 TABLE public course_group lms_user
+219; 1259 40961 SEQUENCE public course_id_seq lms_user
+223; 1259 40979 TABLE public schedule lms_user
+222; 1259 40978 SEQUENCE public schedule_id_seq lms_user
+225; 1259 40991 TABLE public student lms_user
+226; 1259 41001 TABLE public student_group lms_user
+224; 1259 40990 SEQUENCE public student_id_seq lms_user
+228; 1259 41007 TABLE public study_groups lms_user
+227; 1259 41006 SEQUENCE public study_groups_id_seq lms_user
+230; 1259 41015 TABLE public teacher lms_user
+229; 1259 41014 SEQUENCE public teacher_id_seq lms_user
+3483; 0 40962 TABLE DATA public course lms_user
+3484; 0 40973 TABLE DATA public course_group lms_user
+3486; 0 40979 TABLE DATA public schedule lms_user
+3488; 0 40991 TABLE DATA public student lms_user
+3489; 0 41001 TABLE DATA public student_group lms_user
+3491; 0 41007 TABLE DATA public study_groups lms_user
+3493; 0 41015 TABLE DATA public teacher lms_user
+3500; 0 0 SEQUENCE SET public course_id_seq lms_user
+3501; 0 0 SEQUENCE SET public schedule_id_seq lms_user
+3502; 0 0 SEQUENCE SET public student_id_seq lms_user
+3503; 0 0 SEQUENCE SET public study_groups_id_seq lms_user
+3504; 0 0 SEQUENCE SET public teacher_id_seq lms_user
+3318; 2606 40972 CONSTRAINT public course course_pkey lms_user
+3320; 2606 40989 CONSTRAINT public schedule schedule_pkey lms_user
+3322; 2606 41000 CONSTRAINT public student student_pkey lms_user
+3324; 2606 41013 CONSTRAINT public study_groups study_groups_pkey lms_user
+3326; 2606 41024 CONSTRAINT public teacher teacher_pkey lms_user
+3328; 2606 41030 FK CONSTRAINT public course_group fk1jhkkkcld30kf85c4mwea34x7 lms_user
+3330; 2606 41040 FK CONSTRAINT public schedule fk1psrumo7fgkd16p438etda0i6 lms_user
+3333; 2606 41055 FK CONSTRAINT public student_group fk77chfdhk9gbm1dxcmxumqd194 lms_user
+3334; 2606 41060 FK CONSTRAINT public student_group fkgjllnbvo075iomudum0rdrblb lms_user
+3331; 2606 41045 FK CONSTRAINT public schedule fkj0xd5ng730q2a59gvw9irdc06 lms_user
+3329; 2606 41035 FK CONSTRAINT public course_group fkkt5730n2360qbi88t2wkdpsyp lms_user
+3332; 2606 41050 FK CONSTRAINT public schedule fkof1t073hsxioayk2covxfe8um lms_user
+3327; 2606 41025 FK CONSTRAINT public course fksybhlxoejr4j3teomm5u2bx1n lms_user

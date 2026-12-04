@@ -7,16 +7,16 @@ import java.time.LocalDateTime;
 
 public class ScheduleDto extends BaseDto {
 
-    @NotNull(message = "Group id must not be null")
-    @Positive
+    @NotNull(message = "Group ID must not be null")
+    @Positive(message = "Group ID must be positive")
     private Long groupId;
 
-    @NotNull(message = "Teacher id must not be null")
-    @Positive
+    @NotNull(message = "Teacher ID must not be null")
+    @Positive(message = "Teacher ID must be positive")
     private Long teacherId;
 
-    @NotNull(message = "Course id must not be null")
-    @Positive
+    @NotNull(message = "Course ID must not be null")
+    @Positive(message = "Course ID must be positive")
     private Long courseId;
 
     @NotNull(message = "Start date must not be null")

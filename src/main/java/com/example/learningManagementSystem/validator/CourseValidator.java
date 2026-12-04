@@ -24,10 +24,10 @@ public class CourseValidator implements EntityValidator<Course> {
     }
 
     @Override
-    public void validateUpdate(Long id, Course entity) {
-        validateTeacher(entity);
-        validateTeacherChange(id, entity);
-        validateGroupChanges(id, entity);
+    public void validateUpdate(Course existing, Course updated) {
+        validateTeacher(updated);
+        validateTeacherChange(existing.getId(), updated);
+        validateGroupChanges(existing.getId(), updated);
     }
 
     @Override
@@ -64,7 +64,9 @@ public class CourseValidator implements EntityValidator<Course> {
 
         boolean hasConflict = groupIds.isEmpty()
                 ? scheduleRepository.existsByCourse_Id(id)
-                : scheduleRepository.existsByCourse_IdAndGroup_IdNotIn(id, groupIds);
+                : scheduleRepository.existsByCourse_IdAndGroup_IdNotIn(
+                id, groupIds
+        );
 
         if (hasConflict) {
             throw new BusinessConflictException(

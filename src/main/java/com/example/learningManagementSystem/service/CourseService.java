@@ -15,6 +15,7 @@ import java.util.List;
 @Service
 public class CourseService extends BaseServiceImpl<Course> {
 
+    private final CourseRepository courseRepository;
     private final GroupRepository groupRepository;
     private final TeacherRepository teacherRepository;
     private final RelationResolver relationResolver;
@@ -27,6 +28,7 @@ public class CourseService extends BaseServiceImpl<Course> {
             RelationResolver relationResolver
     ) {
         super(courseRepository, courseValidator);
+        this.courseRepository = courseRepository;
         this.groupRepository = groupRepository;
         this.teacherRepository = teacherRepository;
         this.relationResolver = relationResolver;
@@ -38,7 +40,14 @@ public class CourseService extends BaseServiceImpl<Course> {
             Long teacherId,
             List<Long> groupIds
     ) {
-        resolveRelations(course, teacherId, groupIds);
+        course.setGroups(
+                relationResolver.resolveAllForUpdate(
+                        groupIds, groupRepository, "Group"
+                )
+        );
+
+        resolveTeacher(course, teacherId);
+
         return create(course);
     }
 
@@ -49,31 +58,62 @@ public class CourseService extends BaseServiceImpl<Course> {
             Long teacherId,
             List<Long> groupIds
     ) {
-        resolveRelations(course, teacherId, groupIds);
-        return update(id, course);
+        List<Long> currentGroupIds =
+                courseRepository.findGroupIdsByCourseId(id);
+
+        List<Group> groups = relationResolver.lockRelationChanges(
+                currentGroupIds,
+                groupIds,
+                groupRepository,
+                "Group"
+        );
+
+        Course existing = relationResolver.lockAndVerifyRelations(
+                id,
+                currentGroupIds,
+                courseRepository,
+                courseRepository::findGroupIdsByCourseId,
+                "Course"
+        );
+
+        course.setGroups(groups);
+
+        resolveTeacher(course, teacherId);
+
+        return updateLocked(existing, course);
     }
 
-    private void resolveRelations(
-            Course course,
-            Long teacherId,
-            List<Long> groupIds
-    ) {
-        course.setTeacher(
-                relationResolver.resolve(teacherId, teacherRepository, "Teacher")
+    @Override
+    @Transactional
+    public void deleteById(Long id) {
+        List<Long> currentGroupIds =
+                courseRepository.findGroupIdsByCourseId(id);
+
+        relationResolver.lockRelationChanges(
+                currentGroupIds,
+                List.of(),
+                groupRepository,
+                "Group"
         );
 
-        course.setGroups(
-                relationResolver.resolveAll(groupIds, groupRepository, "Group")
+        Course existing = relationResolver.lockAndVerifyRelations(
+                id,
+                currentGroupIds,
+                courseRepository,
+                courseRepository::findGroupIdsByCourseId,
+                "Course"
         );
+
+        deleteLocked(existing);
     }
 
     @Transactional
     public Course addGroup(Long courseId, Long groupId) {
-        Course course = getById(courseId);
-
-        Group group = relationResolver.resolve(
+        Group group = relationResolver.resolveForUpdate(
                 groupId, groupRepository, "Group"
         );
+
+        Course course = getByIdForUpdate(courseId);
 
         boolean alreadyExists = course.getGroups().stream()
                 .anyMatch(g -> g.getId().equals(groupId));
@@ -85,4 +125,15 @@ public class CourseService extends BaseServiceImpl<Course> {
 
         return course;
     }
+
+    private void resolveTeacher(Course course, Long teacherId) {
+        course.setTeacher(
+                relationResolver.resolveForUpdate(
+                        teacherId,
+                        teacherRepository,
+                        "Teacher"
+                )
+        );
+    }
+
 }

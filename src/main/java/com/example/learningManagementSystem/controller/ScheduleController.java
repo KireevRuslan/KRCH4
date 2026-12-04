@@ -1,16 +1,19 @@
 package com.example.learningManagementSystem.controller;
 
+import com.example.learningManagementSystem.annotation.ApiBadRequest;
 import com.example.learningManagementSystem.dto.ScheduleDto;
 import com.example.learningManagementSystem.entity.Schedule;
 import com.example.learningManagementSystem.mapper.ScheduleMapper;
 import com.example.learningManagementSystem.service.ScheduleService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.Operation;
-import org.springdoc.core.annotations.ParameterObject;
+import com.example.learningManagementSystem.annotation.ApiNotFound;
 
 @Tag(name = "Schedules", description = "Schedule management")
 @RestController
@@ -28,6 +31,10 @@ public class ScheduleController extends BaseController<Schedule, ScheduleDto> {
     }
 
     @Operation(summary = "Get group schedule with pagination")
+    @ApiResponse(responseCode = "200",
+            description = "Group schedule retrieved successfully")
+    @ApiBadRequest
+    @ApiNotFound
     @GetMapping("/group/{groupId}")
     public Page<ScheduleDto> getByGroupId(
             @PathVariable Long groupId,
@@ -40,6 +47,10 @@ public class ScheduleController extends BaseController<Schedule, ScheduleDto> {
     }
 
     @Operation(summary = "Get teacher schedule with pagination")
+    @ApiResponse(responseCode = "200",
+            description = "Teacher schedule retrieved successfully")
+    @ApiBadRequest
+    @ApiNotFound
     @GetMapping("/teacher/{teacherId}")
     public Page<ScheduleDto> getByTeacherId(
             @PathVariable Long teacherId,

@@ -7,13 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-public class Student extends BaseEntity implements UpdatableEntity<Student>  {
+public class Student extends PersonEntity
+        implements UpdatableEntity<Student> {
 
-    @Column(nullable = false)
-    private String firstName;
-
-    @Column(nullable = false)
-    private String lastName;
     @ManyToMany
     @JoinTable(
             name = "student_group",
@@ -21,38 +17,21 @@ public class Student extends BaseEntity implements UpdatableEntity<Student>  {
             inverseJoinColumns = @JoinColumn(name = "group_id")
     )
     private List<Group> groups = new ArrayList<>();
+
     public Student() {
-
-    }
-
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
     }
 
     public List<Group> getGroups() {
         return groups;
     }
 
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public void setGroups(List<Group> groupList) {
-        this.groups = groupList;
+    public void setGroups(List<Group> groups) {
+        this.groups = groups;
     }
 
     @Override
     public void updateFrom(Student source) {
-        this.firstName = source.getFirstName();
-        this.lastName = source.getLastName();
+        updatePersonFrom(source);
         this.groups = source.getGroups();
     }
 }

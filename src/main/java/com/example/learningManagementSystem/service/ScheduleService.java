@@ -69,25 +69,39 @@ public class ScheduleService extends BaseServiceImpl<Schedule> {
             Long courseId
     ) {
         schedule.setGroup(
-                relationResolver.resolve(groupId, groupRepository, "Group")
-        );
-
-        schedule.setTeacher(
-                relationResolver.resolve(teacherId, teacherRepository, "Teacher")
+                relationResolver.resolveForUpdate(
+                        groupId, groupRepository, "Group"
+                )
         );
 
         schedule.setCourse(
-                relationResolver.resolve(courseId, courseRepository, "Course")
+                relationResolver.resolveForUpdate(
+                        courseId, courseRepository, "Course"
+                )
+        );
+
+        schedule.setTeacher(
+                relationResolver.resolveForUpdate(
+                        teacherId, teacherRepository, "Teacher"
+                )
         );
     }
 
     @Transactional(readOnly = true)
     public Page<Schedule> getByGroupId(Long groupId, Pageable pageable) {
+        relationResolver.requireExists(
+                groupId, groupRepository, "Group"
+        );
+
         return scheduleRepository.findAllByGroup_Id(groupId, pageable);
     }
 
     @Transactional(readOnly = true)
     public Page<Schedule> getByTeacherId(Long teacherId, Pageable pageable) {
+        relationResolver.requireExists(
+                teacherId, teacherRepository, "Teacher"
+        );
+
         return scheduleRepository.findAllByTeacher_Id(teacherId, pageable);
     }
 

@@ -49,12 +49,12 @@ public class GroupService extends BaseServiceImpl<Group> {
             List<Long> studentIds,
             List<Long> courseIds
     ) {
-        List<Student> students = relationResolver.resolveAll(
-                studentIds, studentRepository, "Student"
+        List<Course> courses = relationResolver.resolveAllForUpdate(
+                courseIds, courseRepository, "Course"
         );
 
-        List<Course> courses = relationResolver.resolveAll(
-                courseIds, courseRepository, "Course"
+        List<Student> students = relationResolver.resolveAllForUpdate(
+                studentIds, studentRepository, "Student"
         );
 
         Group savedGroup = create(group);
@@ -83,20 +83,58 @@ public class GroupService extends BaseServiceImpl<Group> {
             List<Long> studentIds,
             List<Long> courseIds
     ) {
-        group.setStudents(
-                relationResolver.resolveAll(
-                        studentIds, studentRepository, "Student"
-                )
+        Group existing = getByIdForUpdate(id);
+
+        List<Course> courses = relationResolver.lockRelationChanges(
+                existing.getCourses().stream()
+                        .map(BaseEntity::getId)
+                        .toList(),
+                courseIds,
+                courseRepository,
+                "Course"
         );
+
+        List<Student> students = relationResolver.lockRelationChanges(
+                existing.getStudents().stream()
+                        .map(BaseEntity::getId)
+                        .toList(),
+                studentIds,
+                studentRepository,
+                "Student"
+        );
+
+        group.setStudents(students);
 
         group.getCourses().clear();
-        group.getCourses().addAll(
-                relationResolver.resolveAll(
-                        courseIds, courseRepository, "Course"
-                )
+        group.getCourses().addAll(courses);
+
+        return updateLocked(existing, group);
+    }
+
+    @Override
+    @Transactional
+    public void deleteById(Long id) {
+        Group existing = getByIdForUpdate(id);
+
+        relationResolver.lockRelationChanges(
+                existing.getCourses().stream()
+                        .map(BaseEntity::getId)
+                        .toList(),
+                List.of(),
+                courseRepository,
+                "Course"
         );
 
-        return update(id, group);
+        relationResolver.lockRelationChanges(
+                existing.getStudents().stream()
+                        .map(BaseEntity::getId)
+                        .toList(),
+                List.of(),
+                studentRepository,
+                "Student"
+        );
+
+        deleteLocked(existing);
     }
 
     @Override
@@ -135,9 +173,9 @@ public class GroupService extends BaseServiceImpl<Group> {
 
     @Transactional
     public Group addStudent(Long groupId, Long studentId) {
-        Group group = getById(groupId);
+        Group group = getByIdForUpdate(groupId);
 
-        Student student = relationResolver.resolve(
+        Student student = relationResolver.resolveForUpdate(
                 studentId, studentRepository, "Student"
         );
 
@@ -153,9 +191,9 @@ public class GroupService extends BaseServiceImpl<Group> {
 
     @Transactional
     public void removeStudent(Long groupId, Long studentId) {
-        Group group = getById(groupId);
+        Group group = getByIdForUpdate(groupId);
 
-        Student student = relationResolver.resolve(
+        Student student = relationResolver.resolveForUpdate(
                 studentId, studentRepository, "Student"
         );
 
@@ -183,8 +221,13 @@ public class GroupService extends BaseServiceImpl<Group> {
             Long groupId,
             Pageable pageable
     ) {
-        getById(groupId);
-        return studentRepository.findAllByGroups_Id(groupId, pageable);
+        relationResolver.requireExists(
+                groupId, repository, "Group"
+        );
+
+        return studentRepository.findAllByGroups_Id(
+                groupId, pageable
+        );
     }
 
     private <T extends BaseEntity> void syncRelations(

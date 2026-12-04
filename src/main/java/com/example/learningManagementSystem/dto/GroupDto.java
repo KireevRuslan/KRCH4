@@ -10,17 +10,28 @@ import java.util.List;
 public class GroupDto extends BaseDto {
 
     @NotBlank(message = "Group name must not be blank")
-    @Size(max = 255)
+    @Size(max = 255, message = "Group name must not exceed {max} characters")
     private String name;
 
-    private List<@NotNull @Positive Long> studentIds;
+    private List<
+            @NotNull(message = "Student ID must not be null")
+            @Positive(message = "Student ID must be positive")
+                    Long> studentIds;
 
-    private List<@NotNull @Positive Long> courseIds;
+    private List<
+            @NotNull(message = "Course ID must not be null")
+            @Positive(message = "Course ID must be positive")
+                    Long> courseIds;
 
     public GroupDto() {
     }
 
-    public GroupDto(Long id, String name, List<Long> studentIds, List<Long> courseIds) {
+    public GroupDto(
+            Long id,
+            String name,
+            List<Long> studentIds,
+            List<Long> courseIds
+    ) {
         super(id);
         this.name = name;
         this.studentIds = studentIds;

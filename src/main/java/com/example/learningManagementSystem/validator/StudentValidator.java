@@ -13,8 +13,8 @@ public class StudentValidator implements EntityValidator<Student> {
     }
 
     @Override
-    public void validateUpdate(Long id, Student entity) {
-        validateGroups(entity);
+    public void validateUpdate(Student existing, Student updated) {
+        validateGroups(updated);
     }
 
     private void validateGroups(Student entity) {

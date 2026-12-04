@@ -1,19 +1,24 @@
 package com.example.learningManagementSystem.controller;
 
+import com.example.learningManagementSystem.annotation.ApiBadRequest;
+import com.example.learningManagementSystem.annotation.ApiConflict;
+import com.example.learningManagementSystem.annotation.ApiNotFound;
 import com.example.learningManagementSystem.dto.GroupDto;
 import com.example.learningManagementSystem.dto.StudentDto;
 import com.example.learningManagementSystem.entity.Group;
 import com.example.learningManagementSystem.mapper.GroupMapper;
 import com.example.learningManagementSystem.mapper.StudentMapper;
 import com.example.learningManagementSystem.service.GroupService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.Operation;
-import org.springdoc.core.annotations.ParameterObject;
 
 @Tag(name = "Groups", description = "Group management")
 @RestController
@@ -53,6 +58,10 @@ public class GroupController extends BaseController<Group, GroupDto> {
     }
 
     @Operation(summary = "Add a student to a group")
+    @ApiResponse(responseCode = "200",
+            description = "Student added successfully")
+    @ApiBadRequest
+    @ApiNotFound
     @PostMapping("/{groupId}/students/{studentId}")
     public GroupDto addStudent(
             @PathVariable Long groupId,
@@ -64,6 +73,10 @@ public class GroupController extends BaseController<Group, GroupDto> {
     }
 
     @Operation(summary = "Get group students with pagination")
+    @ApiResponse(responseCode = "200",
+            description = "Group students retrieved successfully")
+    @ApiBadRequest
+    @ApiNotFound
     @GetMapping("/{groupId}/students")
     public Page<StudentDto> getStudents(
             @PathVariable Long groupId,
@@ -75,6 +88,12 @@ public class GroupController extends BaseController<Group, GroupDto> {
     }
 
     @Operation(summary = "Remove a student from a group")
+    @ApiResponse(responseCode = "204",
+            description = "Student removed successfully",
+            content = @Content)
+    @ApiBadRequest
+    @ApiNotFound
+    @ApiConflict
     @DeleteMapping("/{groupId}/students/{studentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeStudent(

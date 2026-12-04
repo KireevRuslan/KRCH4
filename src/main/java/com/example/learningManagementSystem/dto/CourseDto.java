@@ -10,23 +10,32 @@ import java.util.List;
 public class CourseDto extends BaseDto {
 
     @NotBlank(message = "Course name must not be blank")
-    @Size(max = 255)
+    @Size(max = 255, message = "Course name must not exceed {max} characters")
     private String name;
 
     @NotBlank(message = "Course description must not be blank")
-    @Size(max = 255)
+    @Size(max = 255, message = "Course description must not exceed {max} characters")
     private String description;
 
     @NotNull(message = "Course must have a teacher")
-    @Positive
+    @Positive(message = "Teacher ID must be positive")
     private Long teacherId;
 
-    private List<@NotNull @Positive Long> groupIds;
+    private List<
+            @NotNull(message = "Group ID must not be null")
+            @Positive(message = "Group ID must be positive")
+                    Long> groupIds;
 
     public CourseDto() {
     }
 
-    public CourseDto(Long id, String name, String description, Long teacherId, List<Long> groupIds) {
+    public CourseDto(
+            Long id,
+            String name,
+            String description,
+            Long teacherId,
+            List<Long> groupIds
+    ) {
         super(id);
         this.name = name;
         this.description = description;

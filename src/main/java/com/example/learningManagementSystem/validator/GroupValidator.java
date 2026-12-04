@@ -4,8 +4,6 @@ import com.example.learningManagementSystem.entity.Course;
 import com.example.learningManagementSystem.entity.Group;
 import com.example.learningManagementSystem.entity.Student;
 import com.example.learningManagementSystem.exception.BusinessConflictException;
-import com.example.learningManagementSystem.exception.EntityNotFoundException;
-import com.example.learningManagementSystem.repository.GroupRepository;
 import com.example.learningManagementSystem.repository.ScheduleRepository;
 import org.springframework.stereotype.Component;
 
@@ -16,25 +14,16 @@ import java.util.stream.Collectors;
 @Component
 public class GroupValidator implements EntityValidator<Group> {
 
-    private final GroupRepository groupRepository;
     private final ScheduleRepository scheduleRepository;
 
-    public GroupValidator(
-            GroupRepository groupRepository,
-            ScheduleRepository scheduleRepository
-    ) {
-        this.groupRepository = groupRepository;
+    public GroupValidator(ScheduleRepository scheduleRepository) {
         this.scheduleRepository = scheduleRepository;
     }
 
     @Override
-    public void validateUpdate(Long id, Group entity) {
-        Group existing = groupRepository.findById(id)
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Group not found"));
-
-        validateStudentChanges(existing, entity);
-        validateCourseChanges(id, entity);
+    public void validateUpdate(Group existing, Group updated) {
+        validateStudentChanges(existing, updated);
+        validateCourseChanges(existing.getId(), updated);
     }
 
     @Override
@@ -58,8 +47,8 @@ public class GroupValidator implements EntityValidator<Group> {
         }
     }
 
-    private void validateStudentChanges(Group existing, Group entity) {
-        Set<Long> newStudentIds = entity.getStudents().stream()
+    private void validateStudentChanges(Group existing, Group updated) {
+        Set<Long> newStudentIds = updated.getStudents().stream()
                 .map(Student::getId)
                 .collect(Collectors.toSet());
 

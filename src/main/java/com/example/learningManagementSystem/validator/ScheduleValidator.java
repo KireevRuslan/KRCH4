@@ -23,8 +23,8 @@ public class ScheduleValidator implements EntityValidator<Schedule> {
     }
 
     @Override
-    public void validateUpdate(Long id, Schedule entity) {
-        validate(entity, id);
+    public void validateUpdate(Schedule existing, Schedule updated) {
+        validate(updated, existing.getId());
     }
 
     private void validate(Schedule entity, Long excludeId) {
@@ -34,9 +34,13 @@ public class ScheduleValidator implements EntityValidator<Schedule> {
     }
 
     private void validateTime(Schedule entity) {
-        if (entity.getStartDateTime() == null || entity.getEndDateTime() == null) {
-            throw new InvalidDataException("Schedule dates must not be null");
+        if (entity.getStartDateTime() == null ||
+                entity.getEndDateTime() == null) {
+            throw new InvalidDataException(
+                    "Schedule dates must not be null"
+            );
         }
+
         if (!entity.getStartDateTime().isBefore(entity.getEndDateTime())) {
             throw new InvalidDataException("Invalid schedule time");
         }
@@ -50,13 +54,17 @@ public class ScheduleValidator implements EntityValidator<Schedule> {
                     "Schedule relations must not be null"
             );
         }
+
         if (entity.getCourse().getTeacher() == null ||
                 !Objects.equals(
                         entity.getTeacher().getId(),
                         entity.getCourse().getTeacher().getId()
                 )) {
-            throw new BusinessConflictException("Teacher does not teach this course");
+            throw new BusinessConflictException(
+                    "Teacher does not teach this course"
+            );
         }
+
         boolean groupAssigned = entity.getCourse().getGroups().stream()
                 .anyMatch(group -> Objects.equals(
                         group.getId(),
@@ -64,9 +72,10 @@ public class ScheduleValidator implements EntityValidator<Schedule> {
                 ));
 
         if (!groupAssigned) {
-            throw new BusinessConflictException("Group is not assigned to this course");
+            throw new BusinessConflictException(
+                    "Group is not assigned to this course"
+            );
         }
-
     }
 
     private void validateConflicts(Schedule entity, Long excludeId) {
@@ -76,15 +85,20 @@ public class ScheduleValidator implements EntityValidator<Schedule> {
                 entity.getEndDateTime(),
                 excludeId
         )) {
-            throw new BusinessConflictException("Teacher already has a lesson at this time");
+            throw new BusinessConflictException(
+                    "Teacher already has a lesson at this time"
+            );
         }
+
         if (scheduleRepository.existsGroupConflict(
                 entity.getGroup().getId(),
                 entity.getStartDateTime(),
                 entity.getEndDateTime(),
                 excludeId
         )) {
-            throw new BusinessConflictException("Group already has a lesson at this time");
+            throw new BusinessConflictException(
+                    "Group already has a lesson at this time"
+            );
         }
     }
 }

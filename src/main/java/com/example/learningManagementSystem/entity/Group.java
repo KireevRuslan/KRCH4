@@ -2,7 +2,6 @@ package com.example.learningManagementSystem.entity;
 
 import com.example.learningManagementSystem.service.UpdatableEntity;
 import jakarta.persistence.*;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,11 +14,9 @@ public class Group extends BaseEntity implements UpdatableEntity<Group> {
     private String name;
 
     @ManyToMany(mappedBy = "groups")
-    @JsonIgnore
     private List<Student> students = new ArrayList<>();
 
     @ManyToMany(mappedBy = "groups")
-    @JsonIgnore
     private List<Course> courses = new ArrayList<>();
 
     public Group() {

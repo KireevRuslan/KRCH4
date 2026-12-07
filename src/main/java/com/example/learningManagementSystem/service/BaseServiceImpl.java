@@ -12,7 +12,7 @@ public abstract class BaseServiceImpl<T extends BaseEntity & UpdatableEntity<T>>
         implements BaseService<T> {
 
     protected final BaseRepository<T> repository;
-    protected final EntityValidator<T> validator;
+    private final EntityValidator<T> validator;
 
     protected BaseServiceImpl(
             BaseRepository<T> repository,
@@ -30,40 +30,32 @@ public abstract class BaseServiceImpl<T extends BaseEntity & UpdatableEntity<T>>
                         new EntityNotFoundException("Entity not found"));
     }
 
-    protected T getByIdForUpdate(Long id) {
-        return repository.findByIdForUpdate(id)
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Entity not found"));
-    }
-
     @Override
     @Transactional(readOnly = true)
     public Page<T> getAll(Pageable pageable) {
         return repository.findAll(pageable);
     }
 
-    @Override
-    @Transactional
-    public T create(T entity) {
+    protected T getByIdForUpdate(Long id) {
+        return repository.findByIdForUpdate(id)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("Entity not found"));
+    }
+
+    protected T create(T entity) {
         validator.validateCreate(entity);
         return repository.save(entity);
     }
 
-    @Override
-    @Transactional
-    public T update(Long id, T entity) {
+    protected T update(Long id, T entity) {
         T existing = getByIdForUpdate(id);
-
         return updateLocked(existing, entity);
     }
 
     protected T updateLocked(T existing, T entity) {
         validator.validateUpdate(existing, entity);
-
         beforeUpdate(existing, entity);
-
         existing.updateFrom(entity);
-
         return repository.save(existing);
     }
 
@@ -71,21 +63,18 @@ public abstract class BaseServiceImpl<T extends BaseEntity & UpdatableEntity<T>>
     @Transactional
     public void deleteById(Long id) {
         T entity = getByIdForUpdate(id);
-
         deleteLocked(entity);
     }
 
     protected void deleteLocked(T entity) {
         validator.validateDelete(entity);
-
         beforeDelete(entity);
-
         repository.delete(entity);
     }
 
-    protected void beforeDelete(T entity) {
+    protected void beforeUpdate(T existing, T updated) {
     }
 
-    protected void beforeUpdate(T existing, T entity) {
+    protected void beforeDelete(T entity) {
     }
 }

@@ -63,9 +63,7 @@ public abstract class BaseController<E extends BaseEntity, D extends BaseDto> {
         return mapper.toDto(createEntity(entity, dto));
     }
 
-    protected E createEntity(E entity, D dto) {
-        return service.create(entity);
-    }
+    protected abstract E createEntity(E entity, D dto);
 
     @Operation(summary = "Update an existing entity")
     @ApiResponse(responseCode = "200",
@@ -79,9 +77,7 @@ public abstract class BaseController<E extends BaseEntity, D extends BaseDto> {
         return mapper.toDto(updateEntity(id, entity, dto));
     }
 
-    protected E updateEntity(Long id, E entity, D dto) {
-        return service.update(id, entity);
-    }
+    protected abstract E updateEntity(Long id, E entity, D dto);
 
     @Operation(summary = "Delete entity by ID")
     @ApiResponse(responseCode = "204",

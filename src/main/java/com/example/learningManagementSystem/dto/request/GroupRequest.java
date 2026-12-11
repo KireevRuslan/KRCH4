@@ -1,0 +1,44 @@
+package com.example.learningManagementSystem.dto.request;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+
+import java.util.List;
+
+public class GroupRequest {
+
+    @NotBlank(message = "Group name must not be blank")
+    @Size(max = 255, message = "Group name must not exceed {max} characters")
+    private String name;
+
+    private List<
+            @NotNull(message = "Student ID must not be null")
+            @Positive(message = "Student ID must be positive")
+                    Long> studentIds;
+
+    public GroupRequest() {
+    }
+
+    public GroupRequest(String name, List<Long> studentIds) {
+        this.name = name;
+        this.studentIds = studentIds;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public List<Long> getStudentIds() {
+        return studentIds;
+    }
+
+    public void setStudentIds(List<Long> studentIds) {
+        this.studentIds = studentIds;
+    }
+}

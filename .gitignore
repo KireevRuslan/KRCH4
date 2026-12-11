@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+### Database backups and temporary schema files ###
+*.dump
+/lms_backup_contents.txt
+/lms_schema.sql
+/schema_main.sql
+/schema_test.sql

@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-add-relation-primary-keys
+      author: lms
+      changes:
+        - addPrimaryKey:
+            schemaName: public
+            tableName: student_group
+            columnNames: student_id, group_id
+            constraintName: student_group_pkey
+
+        - addPrimaryKey:
+            schemaName: public
+            tableName: course_group
+            columnNames: course_id, group_id
+            constraintName: course_group_pkey

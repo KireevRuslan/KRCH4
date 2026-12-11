@@ -1,4 +1,4 @@
-package com.example.learningManagementSystem.dto;
+package com.example.learningManagementSystem.dto.request;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Positive;
 
 import java.util.List;
 
-public class StudentDto extends PersonDto {
+public class StudentRequest extends PersonRequest {
 
     @NotEmpty(message = "Student must belong to at least one group")
     private List<
@@ -14,16 +14,15 @@ public class StudentDto extends PersonDto {
             @Positive(message = "Group ID must be positive")
                     Long> groupIds;
 
-    public StudentDto() {
+    public StudentRequest() {
     }
 
-    public StudentDto(
-            Long id,
+    public StudentRequest(
             String firstName,
             String lastName,
             List<Long> groupIds
     ) {
-        super(id, firstName, lastName);
+        super(firstName, lastName);
         this.groupIds = groupIds;
     }
 

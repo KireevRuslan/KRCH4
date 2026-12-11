@@ -1,13 +1,13 @@
-package com.example.learningManagementSystem.dto;
+package com.example.learningManagementSystem.dto.response;
 
-public abstract class BaseDto {
+public abstract class BaseResponse {
 
     private Long id;
 
-    public BaseDto(){
-
+    public BaseResponse() {
     }
-    public BaseDto(Long id) {
+
+    public BaseResponse(Long id) {
         this.id = id;
     }
 

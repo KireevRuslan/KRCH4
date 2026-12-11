@@ -1,6 +1,7 @@
 package com.example.learningManagementSystem.controller;
 
-import com.example.learningManagementSystem.dto.TeacherDto;
+import com.example.learningManagementSystem.dto.request.TeacherRequest;
+import com.example.learningManagementSystem.dto.response.TeacherResponse;
 import com.example.learningManagementSystem.entity.Teacher;
 import com.example.learningManagementSystem.mapper.TeacherMapper;
 import com.example.learningManagementSystem.service.TeacherService;
@@ -11,7 +12,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/teachers")
 @Tag(name = "Teachers", description = "Teacher management")
-public class TeacherController extends BaseController<Teacher, TeacherDto> {
+public class TeacherController extends BaseController<
+        Teacher,
+        TeacherRequest,
+        TeacherResponse
+        > {
 
     private final TeacherService teacherService;
 
@@ -24,7 +29,10 @@ public class TeacherController extends BaseController<Teacher, TeacherDto> {
     }
 
     @Override
-    protected Teacher createEntity(Teacher entity, TeacherDto dto) {
+    protected Teacher createEntity(
+            Teacher entity,
+            TeacherRequest request
+    ) {
         return teacherService.create(entity);
     }
 
@@ -32,7 +40,7 @@ public class TeacherController extends BaseController<Teacher, TeacherDto> {
     protected Teacher updateEntity(
             Long id,
             Teacher entity,
-            TeacherDto dto
+            TeacherRequest request
     ) {
         return teacherService.update(id, entity);
     }

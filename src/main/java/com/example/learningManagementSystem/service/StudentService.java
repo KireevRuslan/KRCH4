@@ -8,6 +8,8 @@ import com.example.learningManagementSystem.resolver.RelationResolver;
 import com.example.learningManagementSystem.validator.StudentValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -95,6 +97,20 @@ public class StudentService extends BaseServiceImpl<Student> {
         );
 
         deleteLocked(existing);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Group> getGroups(
+            Long studentId,
+            Pageable pageable
+    ) {
+        relationResolver.requireExists(
+                studentId, repository, "Student"
+        );
+
+        return groupRepository.findAllByStudents_Id(
+                studentId, pageable
+        );
     }
 
 }

@@ -69,8 +69,4 @@ public interface ScheduleRepository extends BaseRepository<Schedule> {
             List<Long> groupIds
     );
 
-    boolean existsByGroup_IdAndCourse_IdNotIn(
-            Long groupId,
-            List<Long> courseIds
-    );
 }

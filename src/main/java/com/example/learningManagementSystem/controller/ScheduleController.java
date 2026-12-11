@@ -1,7 +1,9 @@
 package com.example.learningManagementSystem.controller;
 
 import com.example.learningManagementSystem.annotation.ApiBadRequest;
-import com.example.learningManagementSystem.dto.ScheduleDto;
+import com.example.learningManagementSystem.annotation.ApiNotFound;
+import com.example.learningManagementSystem.dto.request.ScheduleRequest;
+import com.example.learningManagementSystem.dto.response.ScheduleResponse;
 import com.example.learningManagementSystem.entity.Schedule;
 import com.example.learningManagementSystem.mapper.ScheduleMapper;
 import com.example.learningManagementSystem.service.ScheduleService;
@@ -13,12 +15,15 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
-import com.example.learningManagementSystem.annotation.ApiNotFound;
 
 @Tag(name = "Schedules", description = "Schedule management")
 @RestController
 @RequestMapping("/schedules")
-public class ScheduleController extends BaseController<Schedule, ScheduleDto> {
+public class ScheduleController extends BaseController<
+        Schedule,
+        ScheduleRequest,
+        ScheduleResponse
+        > {
 
     private final ScheduleService scheduleService;
 
@@ -36,14 +41,16 @@ public class ScheduleController extends BaseController<Schedule, ScheduleDto> {
     @ApiBadRequest
     @ApiNotFound
     @GetMapping("/group/{groupId}")
-    public Page<ScheduleDto> getByGroupId(
+    public Page<ScheduleResponse> getByGroupId(
             @PathVariable Long groupId,
             @ParameterObject
-            @PageableDefault(size = 20, sort = {"startDateTime", "id"})
-            Pageable pageable
+            @PageableDefault(
+                    size = 20,
+                    sort = {"startDateTime", "id"}
+            ) Pageable pageable
     ) {
         return scheduleService.getByGroupId(groupId, pageable)
-                .map(mapper::toDto);
+                .map(mapper::toResponse);
     }
 
     @Operation(summary = "Get teacher schedule with pagination")
@@ -52,34 +59,43 @@ public class ScheduleController extends BaseController<Schedule, ScheduleDto> {
     @ApiBadRequest
     @ApiNotFound
     @GetMapping("/teacher/{teacherId}")
-    public Page<ScheduleDto> getByTeacherId(
+    public Page<ScheduleResponse> getByTeacherId(
             @PathVariable Long teacherId,
             @ParameterObject
-            @PageableDefault(size = 20, sort = {"startDateTime", "id"})
-            Pageable pageable
+            @PageableDefault(
+                    size = 20,
+                    sort = {"startDateTime", "id"}
+            ) Pageable pageable
     ) {
         return scheduleService.getByTeacherId(teacherId, pageable)
-                .map(mapper::toDto);
+                .map(mapper::toResponse);
     }
 
     @Override
-    protected Schedule createEntity(Schedule schedule, ScheduleDto scheduleDto) {
+    protected Schedule createEntity(
+            Schedule schedule,
+            ScheduleRequest request
+    ) {
         return scheduleService.createWithRelations(
                 schedule,
-                scheduleDto.getGroupId(),
-                scheduleDto.getTeacherId(),
-                scheduleDto.getCourseId()
+                request.getGroupId(),
+                request.getTeacherId(),
+                request.getCourseId()
         );
     }
 
     @Override
-    protected Schedule updateEntity(Long id, Schedule schedule, ScheduleDto scheduleDto) {
+    protected Schedule updateEntity(
+            Long id,
+            Schedule schedule,
+            ScheduleRequest request
+    ) {
         return scheduleService.updateWithRelations(
                 id,
                 schedule,
-                scheduleDto.getGroupId(),
-                scheduleDto.getTeacherId(),
-                scheduleDto.getCourseId()
+                request.getGroupId(),
+                request.getTeacherId(),
+                request.getCourseId()
         );
     }
 }

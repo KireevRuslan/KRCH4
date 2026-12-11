@@ -7,6 +7,8 @@ import com.example.learningManagementSystem.repository.GroupRepository;
 import com.example.learningManagementSystem.repository.TeacherRepository;
 import com.example.learningManagementSystem.resolver.RelationResolver;
 import com.example.learningManagementSystem.validator.CourseValidator;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +34,20 @@ public class CourseService extends BaseServiceImpl<Course> {
         this.groupRepository = groupRepository;
         this.teacherRepository = teacherRepository;
         this.relationResolver = relationResolver;
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Group> getGroups(
+            Long courseId,
+            Pageable pageable
+    ) {
+        relationResolver.requireExists(
+                courseId, repository, "Course"
+        );
+
+        return groupRepository.findAllByCourses_Id(
+                courseId, pageable
+        );
     }
 
     @Transactional

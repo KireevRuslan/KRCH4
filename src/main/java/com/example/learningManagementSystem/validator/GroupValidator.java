@@ -1,13 +1,11 @@
 package com.example.learningManagementSystem.validator;
 
-import com.example.learningManagementSystem.entity.Course;
 import com.example.learningManagementSystem.entity.Group;
 import com.example.learningManagementSystem.entity.Student;
 import com.example.learningManagementSystem.exception.BusinessConflictException;
 import com.example.learningManagementSystem.repository.ScheduleRepository;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -23,7 +21,6 @@ public class GroupValidator implements EntityValidator<Group> {
     @Override
     public void validateUpdate(Group existing, Group updated) {
         validateStudentChanges(existing, updated);
-        validateCourseChanges(existing.getId(), updated);
     }
 
     @Override
@@ -56,24 +53,6 @@ public class GroupValidator implements EntityValidator<Group> {
             if (!newStudentIds.contains(student.getId())) {
                 validateStudentRemoval(student);
             }
-        }
-    }
-
-    private void validateCourseChanges(Long id, Group entity) {
-        List<Long> courseIds = entity.getCourses().stream()
-                .map(Course::getId)
-                .toList();
-
-        boolean hasConflict = courseIds.isEmpty()
-                ? scheduleRepository.existsByGroup_Id(id)
-                : scheduleRepository.existsByGroup_IdAndCourse_IdNotIn(
-                id, courseIds
-        );
-
-        if (hasConflict) {
-            throw new BusinessConflictException(
-                    "Cannot remove group from courses that have scheduled lessons"
-            );
         }
     }
 }

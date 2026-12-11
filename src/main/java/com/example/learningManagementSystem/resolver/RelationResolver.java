@@ -92,7 +92,7 @@ public class RelationResolver {
             String entityName
     ) {
         List<Long> requestedIds = desiredIds == null
-                ? List.of()
+                ? currentIds
                 : desiredIds;
 
         List<Long> allIds = new ArrayList<>(currentIds);

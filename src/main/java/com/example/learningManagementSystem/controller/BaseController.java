@@ -3,7 +3,7 @@ package com.example.learningManagementSystem.controller;
 import com.example.learningManagementSystem.annotation.ApiBadRequest;
 import com.example.learningManagementSystem.annotation.ApiConflict;
 import com.example.learningManagementSystem.annotation.ApiNotFound;
-import com.example.learningManagementSystem.dto.BaseDto;
+import com.example.learningManagementSystem.dto.response.BaseResponse;
 import com.example.learningManagementSystem.entity.BaseEntity;
 import com.example.learningManagementSystem.mapper.BaseMapper;
 import com.example.learningManagementSystem.service.BaseService;
@@ -18,12 +18,19 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-public abstract class BaseController<E extends BaseEntity, D extends BaseDto> {
+public abstract class BaseController<
+        E extends BaseEntity,
+        REQ,
+        RES extends BaseResponse
+        > {
 
     protected final BaseService<E> service;
-    protected final BaseMapper<E, D> mapper;
+    protected final BaseMapper<E, REQ, RES> mapper;
 
-    protected BaseController(BaseService<E> service, BaseMapper<E, D> mapper) {
+    protected BaseController(
+            BaseService<E> service,
+            BaseMapper<E, REQ, RES> mapper
+    ) {
         this.service = service;
         this.mapper = mapper;
     }
@@ -34,20 +41,20 @@ public abstract class BaseController<E extends BaseEntity, D extends BaseDto> {
     @ApiBadRequest
     @ApiNotFound
     @GetMapping("/{id}")
-    public D getById(@PathVariable Long id) {
-        return mapper.toDto(service.getById(id));
+    public RES getById(@PathVariable Long id) {
+        return mapper.toResponse(service.getById(id));
     }
 
     @Operation(summary = "Get all entities with pagination")
     @ApiResponse(responseCode = "200",
             description = "Entities retrieved successfully")
     @GetMapping
-    public Page<D> getAll(
+    public Page<RES> getAll(
             @ParameterObject
             @PageableDefault(size = 20, sort = "id") Pageable pageable
     ) {
         return service.getAll(pageable)
-                .map(mapper::toDto);
+                .map(mapper::toResponse);
     }
 
     @Operation(summary = "Create a new entity")
@@ -58,12 +65,12 @@ public abstract class BaseController<E extends BaseEntity, D extends BaseDto> {
     @ApiConflict
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public D create(@Valid @RequestBody D dto) {
-        E entity = mapper.toEntity(dto);
-        return mapper.toDto(createEntity(entity, dto));
+    public RES create(@Valid @RequestBody REQ request) {
+        E entity = mapper.toEntity(request);
+        return mapper.toResponse(createEntity(entity, request));
     }
 
-    protected abstract E createEntity(E entity, D dto);
+    protected abstract E createEntity(E entity, REQ request);
 
     @Operation(summary = "Update an existing entity")
     @ApiResponse(responseCode = "200",
@@ -72,12 +79,19 @@ public abstract class BaseController<E extends BaseEntity, D extends BaseDto> {
     @ApiNotFound
     @ApiConflict
     @PutMapping("/{id}")
-    public D update(@PathVariable Long id, @Valid @RequestBody D dto) {
-        E entity = mapper.toEntity(dto);
-        return mapper.toDto(updateEntity(id, entity, dto));
+    public RES update(
+            @PathVariable Long id,
+            @Valid @RequestBody REQ request
+    ) {
+        E entity = mapper.toEntity(request);
+        return mapper.toResponse(updateEntity(id, entity, request));
     }
 
-    protected abstract E updateEntity(Long id, E entity, D dto);
+    protected abstract E updateEntity(
+            Long id,
+            E entity,
+            REQ request
+    );
 
     @Operation(summary = "Delete entity by ID")
     @ApiResponse(responseCode = "204",

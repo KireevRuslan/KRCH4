@@ -3,8 +3,9 @@ package com.example.learningManagementSystem.controller;
 import com.example.learningManagementSystem.annotation.ApiBadRequest;
 import com.example.learningManagementSystem.annotation.ApiConflict;
 import com.example.learningManagementSystem.annotation.ApiNotFound;
-import com.example.learningManagementSystem.dto.GroupDto;
-import com.example.learningManagementSystem.dto.StudentDto;
+import com.example.learningManagementSystem.dto.request.GroupRequest;
+import com.example.learningManagementSystem.dto.response.GroupResponse;
+import com.example.learningManagementSystem.dto.response.StudentResponse;
 import com.example.learningManagementSystem.entity.Group;
 import com.example.learningManagementSystem.mapper.GroupMapper;
 import com.example.learningManagementSystem.mapper.StudentMapper;
@@ -23,7 +24,11 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "Groups", description = "Group management")
 @RestController
 @RequestMapping("/groups")
-public class GroupController extends BaseController<Group, GroupDto> {
+public class GroupController extends BaseController<
+        Group,
+        GroupRequest,
+        GroupResponse
+        > {
 
     private final GroupService groupService;
     private final StudentMapper studentMapper;
@@ -39,21 +44,26 @@ public class GroupController extends BaseController<Group, GroupDto> {
     }
 
     @Override
-    protected Group createEntity(Group group, GroupDto groupDto) {
+    protected Group createEntity(
+            Group group,
+            GroupRequest request
+    ) {
         return groupService.createWithRelations(
                 group,
-                groupDto.getStudentIds(),
-                groupDto.getCourseIds()
+                request.getStudentIds()
         );
     }
 
     @Override
-    protected Group updateEntity(Long id, Group group, GroupDto groupDto) {
+    protected Group updateEntity(
+            Long id,
+            Group group,
+            GroupRequest request
+    ) {
         return groupService.updateWithRelations(
                 id,
                 group,
-                groupDto.getStudentIds(),
-                groupDto.getCourseIds()
+                request.getStudentIds()
         );
     }
 
@@ -63,11 +73,11 @@ public class GroupController extends BaseController<Group, GroupDto> {
     @ApiBadRequest
     @ApiNotFound
     @PostMapping("/{groupId}/students/{studentId}")
-    public GroupDto addStudent(
+    public GroupResponse addStudent(
             @PathVariable Long groupId,
             @PathVariable Long studentId
     ) {
-        return mapper.toDto(
+        return mapper.toResponse(
                 groupService.addStudent(groupId, studentId)
         );
     }
@@ -78,13 +88,13 @@ public class GroupController extends BaseController<Group, GroupDto> {
     @ApiBadRequest
     @ApiNotFound
     @GetMapping("/{groupId}/students")
-    public Page<StudentDto> getStudents(
+    public Page<StudentResponse> getStudents(
             @PathVariable Long groupId,
             @ParameterObject
             @PageableDefault(size = 20, sort = "id") Pageable pageable
     ) {
         return groupService.getStudents(groupId, pageable)
-                .map(studentMapper::toDto);
+                .map(studentMapper::toResponse);
     }
 
     @Operation(summary = "Remove a student from a group")

@@ -46,13 +46,8 @@ public class GroupService extends BaseServiceImpl<Group> {
     @Transactional
     public Group createWithRelations(
             Group group,
-            List<Long> studentIds,
-            List<Long> courseIds
+            List<Long> studentIds
     ) {
-        List<Course> courses = relationResolver.resolveAllForUpdate(
-                courseIds, courseRepository, "Course"
-        );
-
         List<Student> students = relationResolver.resolveAllForUpdate(
                 studentIds, studentRepository, "Student"
         );
@@ -66,13 +61,6 @@ public class GroupService extends BaseServiceImpl<Group> {
                 Student::getGroups
         );
 
-        syncRelations(
-                savedGroup,
-                savedGroup.getCourses(),
-                courses,
-                Course::getGroups
-        );
-
         return savedGroup;
     }
 
@@ -80,19 +68,9 @@ public class GroupService extends BaseServiceImpl<Group> {
     public Group updateWithRelations(
             Long id,
             Group group,
-            List<Long> studentIds,
-            List<Long> courseIds
+            List<Long> studentIds
     ) {
         Group existing = getByIdForUpdate(id);
-
-        List<Course> courses = relationResolver.lockRelationChanges(
-                existing.getCourses().stream()
-                        .map(BaseEntity::getId)
-                        .toList(),
-                courseIds,
-                courseRepository,
-                "Course"
-        );
 
         List<Student> students = relationResolver.lockRelationChanges(
                 existing.getStudents().stream()
@@ -104,9 +82,6 @@ public class GroupService extends BaseServiceImpl<Group> {
         );
 
         group.setStudents(students);
-
-        group.getCourses().clear();
-        group.getCourses().addAll(courses);
 
         return updateLocked(existing, group);
     }
@@ -144,13 +119,6 @@ public class GroupService extends BaseServiceImpl<Group> {
                 existing.getStudents(),
                 entity.getStudents(),
                 Student::getGroups
-        );
-
-        syncRelations(
-                existing,
-                existing.getCourses(),
-                entity.getCourses(),
-                Course::getGroups
         );
     }
 
